@@ -1,0 +1,52 @@
+# Devpost submission draft (copy into the form; update the blanks)
+
+**Project name:** UtilityLens
+**Tagline:** See the opponent's utility before they throw it. VALORANT scouting for VCT and Game Changers coaches.
+**Category:** Category 1 (VAL/GC): VALORANT Tactical Scouting, Utility Placement & Operator Profiler
+**Bonus:** Best AI-Powered Workflow Story → `https://github.com/<you>/utilitylens/blob/main/AI_SHOWCASE.md`
+**Repo:** `https://github.com/<you>/utilitylens` (MIT)
+**Video:** `https://youtu.be/<id>`
+**Judge build:** repo README → "Run it locally" (data licence prevents a public hosted demo; see note)
+
+## Inspiration
+Analysts lose hours to VOD review learning an opponent's utility habits. The new ability-
+position data in this year's GRID set made it possible to answer "where does it land,
+and what comes next?" directly.
+
+## What it does
+- **Utility Atlas:** estimated landing points of smokes, flashes and mollies on a
+  data-drawn map with a round-time slider and confidence halos.
+- **Setup fingerprints and tells:** recurring setups with frequency, win % and the early
+  cast that predicts them.
+- **Operator profiler:** hold spots, angle lines, opening duels by side.
+- **What changed:** new or abandoned setups since a patch.
+- **Dossier:** printable one-page brief per map.
+Works for VCT and Game Changers teams alike.
+
+## How we built it (JetBrains tools)
+- **PyCharm** for the Python ingest and analytics, with **Claude Agent in JetBrains Air**
+  doing most of the implementation and every diff reviewed in the IDE.
+- **Junie** for unit tests, refactors and data-leak review passes.
+- **WebStorm** for the TypeScript + Canvas UI. **DataGrip** to explore the DuckDB cache.
+- One rulebook (`AGENTS.md`, `CLAUDE.md`, `.junie/guidelines.md`) plus hooks that block
+  data from entering git. `.idea/` and `.junie/` are committed as evidence.
+- GRID data: VALORANT feeds + ability supplement + meta tables.
+
+## Challenges
+Partial state updates, replayed maps, 1 Hz vs 5 Hz position data, and abilities whose
+landing point can't be inferred from aim (map-targeted), which we show as unknown
+rather than faking.
+
+## Accomplishments
+___ (e.g. landing calibration error, ingest speed, tells that matched VOD review)
+
+## What we learned
+___
+
+## What's next
+Live mode during a series, team-shared zone libraries, and a mirror view of your own team.
+
+## Note on the demo
+The GRID data licence forbids publishing the data or derived datasets, so there is no
+public hosted demo. Judges can run it locally in ~10 minutes (README), and the video
+shows the full flow. (Add the organisers' answer from Discord here.)

@@ -1,0 +1,56 @@
+# AI-Powered Workflow Story — UtilityLens
+
+> Bonus prize entry (Best AI-Powered Workflow Story). Judged on how clearly and
+> completely it shows the use of JetBrains IDEs, Junie and JetBrains Air to build the
+> project. Fill the sections as you go; the session log is filled by `/log-ai-session`.
+
+## TL;DR (write last, 4–5 lines)
+- Built a ___-line Python + TypeScript scouting tool in ___ weeks, solo, with a day job.
+- Claude Agent in **JetBrains Air** did ___; **Junie** did ___; I reviewed every diff in the IDE.
+- Biggest win: ___. Biggest correction I had to make: ___.
+
+## The setup
+| Tool | Used for |
+|---|---|
+| PyCharm + Air (Claude Agent) | ingest pipeline, landing model, analytics |
+| Junie | unit tests, refactors, data-leak review passes |
+| WebStorm + Air | TypeScript/Canvas UI, dossier print view |
+| DataGrip | exploring the local DuckDB cache, checking aggregates |
+| AGENTS.md / CLAUDE.md / .junie/guidelines.md | one rulebook shared by both agents |
+| Guard hooks | Claude Code PreToolUse hook + git pre-commit hook that block data leaks |
+
+Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessions.png`
+
+## Three stories worth telling (judges remember stories)
+1. **Teaching agents a licence.** The GRID data must never enter git. How AGENTS.md +
+   hooks made both agents follow that, and the moment the hook blocked a commit.
+2. **Probing without leaking.** `probe_schema.py` prints key paths and types only, so the
+   agent learned the schema without seeing or copying values. Assumptions log before/after.
+3. **Where I overruled the agent.** e.g. map-targeted smokes: the agent wanted to
+   project them along the aim ray; I stopped it because the aim says nothing about
+   where a map-targeted ability lands. Now the UI shows "unknown landing" instead.
+
+## Before / after numbers
+| Task | Estimate by hand | With agents | Notes |
+|---|---|---|---|
+| Schema discovery | | | |
+| Ingest pipeline | | | |
+| UI first version | | | |
+
+## What I'd tell another team
+- ___
+
+## Session log
+<!-- /log-ai-session appends entries below this line -->
+
+### 2026-12-06 · Phase S (security) + 1.2 + 3.2 core · agent: Claude Code (Opus 5.5) · IDE: terminal — edit if run from the Air terminal
+- **Goal:** harden the data-licence guards before any data touches the repo; build the data-independent index and setup-fingerprint core.
+- **What the agent did:**
+  - Found the Claude Bash hook was **failing open** on Windows (`python3` Store stub exits 49 instead of running the guard). Added `scripts/pyrun.sh`; hooks now fail closed.
+  - Guard: secret scanning, more data formats, `--history`/`--tracked`, pre-push hook, a Write/Edit hook, blocks on `--no-verify`/`core.hooksPath`/decompression; CI workflow; `SECURITY.md` threat model (T1–T14).
+  - Fixed series-ID path traversal and a case-insensitive Windows bypass of the "data outside repo" check; API is loopback-only with DNS-rebinding protection and security headers.
+  - `index.py` (1.2) and `setups.py` + `stats.py` (3.2 core: Jaccard clustering, Wilson-interval tells). Tests 39 → 129, all synthetic.
+- **IDE features that helped:** —
+- **Human correction:** — (fill in: what you changed after reviewing the diff)
+- **Time saved (estimate):** —
+- **Screenshot:** `docs/showcase/2026-12-06-security.png`

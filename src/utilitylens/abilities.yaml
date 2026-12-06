@@ -1,0 +1,15 @@
+# Ability catalogue — filled in Phase 2.3 from the ability IDs found in the data.
+# category: projectile | aim_ray | map_targeted | self | other
+# kind: smoke | flash | molly | recon | wall | heal | trap | other  (for UI filters)
+# Speeds in cm/s, ranges in cm. Every guessed number keeps `verify: true` until
+# calibrated (docs/ASSUMPTIONS.md A8). Format example (fake values):
+#
+# example-ability-id:
+#   character: ExampleAgent
+#   slot: ABILITY_1
+#   category: projectile
+#   kind: molly
+#   launch_speed: 1500
+#   max_range: 3000
+#   verify: true
+{}

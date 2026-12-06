@@ -1,0 +1,41 @@
+# --- GRID data: recommended by the starter repo README (never commit data) ---
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.parquet
+*.sqlite
+*.duckdb
+# --- extra data guards ---
+*.duckdb.wal
+*.npy
+*.npz
+series.csv
+meta/
+.cache/
+data/
+exports/
+
+# --- Python ---
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# --- Node / web ---
+web/node_modules/
+web/dist/
+
+# --- secrets ---
+.env
+
+# --- JetBrains: commit .idea/ (evidence for judges) but not personal/local files ---
+.idea/workspace.xml
+.idea/shelf/
+.idea/usage.statistics.xml
+.idea/dataSources.local.xml
+.idea/dataSources/
+.idea/httpRequests/
+# keep: .idea/*.iml, .idea/misc.xml, .idea/modules.xml, .idea/vcs.xml, .idea/dataSources.xml
+# keep: .junie/  .air/  (evidence of JetBrains AI use)

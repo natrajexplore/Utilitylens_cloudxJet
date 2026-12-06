@@ -1,0 +1,117 @@
+# Build plan — Dec 6 2026 → submit Jan 11 2027 (IST)
+
+How to use: open the repo in PyCharm, start a **Claude Agent session in JetBrains Air**,
+and run `/phase <n>` or paste the prompt for the task. One task per session. Tick the
+box when tests pass, then `/log-ai-session`. Tasks marked **[Junie]** are deliberately
+given to Junie so the AI showcase shows both agents.
+
+---
+
+## Phase 0 — Setup (Dec 6–8)
+- [ ] Register on cloud9.devpost.com, claim All Products Pack + AI Ultimate codes.
+- [ ] Install PyCharm + WebStorm + DataGrip (All Products Pack), add the **Air** plugin,
+      connect Claude Agent (your Claude subscription) and Junie.
+- [ ] Clone data next to the repo (sparse, VALORANT only):
+  ```bash
+  git clone --filter=blob:none --sparse https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git
+  cd stl-hackathon-2026-grid-starter && git sparse-checkout set val val-ability-supplements meta
+  ```
+- [ ] Create **public** GitHub repo `utilitylens`, push this kit, confirm "MIT license"
+      shows in the About sidebar.
+- [ ] `make setup && make test` green. Hooks installed (`make guard` works).
+- [ ] Post `docs/DISCORD_QUESTIONS.md` questions on the Cloud9 Discord.
+- [ ] Start the screenshot folder for `AI_SHOWCASE.md` (outside the repo until curated).
+
+## Phase S — Security hardening (done Dec 6, see SECURITY.md)
+- [x] Hooks fail closed; portable launcher (`scripts/pyrun.sh`) fixes the Windows
+      `python3` stub that made the Claude hook fail open.
+- [x] Block hook bypasses (`--no-verify`, `commit -n`, `core.hooksPath`), `git add *`/`:/`,
+      `--force-with-lease`, and decompressing feeds to disk.
+- [x] Write/Edit hook: no data-like or secret files inside the repo.
+- [x] Guard: secret scanning, more data formats, `--tracked`/`--history`, pre-push hook.
+- [x] Config: series-ID allow-list (no path traversal), case-safe containment, cache
+      must be gitignored.
+- [x] API: loopback-only `serve()`, TrustedHost (DNS rebinding), strict CORS,
+      security headers.
+- [x] Feed reader: line cap + content-free errors. Catalogue: `safe_load` + schema.
+- [x] CI: guard (full history) → lint → tests → pip-audit, `contents: read`.
+
+## Phase 1 — Learn the data safely (Dec 8–10)
+- [ ] **1.1 Probe.** Prompt:
+  > Run `/probe-data` on 3 VALORANT series: one VCT Americas 2025 (low-rate), one 2026
+  > Masters, one Game Changers. Resolve as many rows of docs/ASSUMPTIONS.md as you can
+  > (field paths only, no values). Propose the exact JSON paths for rounds, kills,
+  > weapons, positions, plant site, inventory. Don't write ingest code yet.
+- [x] **1.2 Index.** *(done Dec 6 with synthetic-CSV tests; column names are `# VERIFY:` A10–A12 until 1.1 runs)* Prompt:
+  > Extend `utilitylens/index.py`: load val/series.csv and meta/{teams,games,rosters,
+  > players,tournaments}.csv; functions `find_team(name_or_id)`, `series_for_team(team_id,
+  > since=None, events=None)`, `is_low_rate(series_id)`. Follow teams by ID. Synthetic-CSV
+  > unit tests only.
+- [ ] **1.3 [Junie] Tests for gridio.py** (sessions + rollbacks) with synthetic envelopes.
+
+## Phase 2 — Ingest to DuckDB (Dec 10–15)
+- [ ] **2.1 Feed parser.** Prompt:
+  > Implement `utilitylens/feed.py` using the verified paths from ASSUMPTIONS.md:
+  > per session, drop rolled-back games, emit rounds (start, freeze end, end, winner,
+  > sides), kills (t_in_round, killer/victim ids, weapon, positions, opening flag) and
+  > down-sampled position samples (every 2 s per player). Pure generator functions +
+  > tests with synthetic envelopes.
+- [ ] **2.2 Casts join.** Prompt:
+  > Implement `utilitylens/casts.py`: stream the supplement, keep `in_grid`, choose the
+  > position per quality rules (AGENTS.md §2), join to rounds by game_id + occurred_at,
+  > attach team/agent from rosters, flag low_rate. Tests with synthetic records for every
+  > quality value.
+- [ ] **2.3 Ability catalogue.** Prompt:
+  > List every distinct (character, ability, slot) in the casts. Draft
+  > `abilities.yaml` with category (projectile/aim_ray/map_targeted/self/other), and
+  > initial speed/range guesses marked `verify: true`. Explain each uncertain row to me
+  > so I can confirm it.
+- [ ] **2.4 Landing model v1.** Already scaffolded in `landing.py`; wire it to the
+      catalogue and store land_x/land_y/method/conf. Add calibration for damaging
+      projectiles using `player-damaged-player` events near the cast time.
+- [ ] **2.5 `make ingest`.** CLI `python -m utilitylens.ingest --team <id|name> --since
+      2025-06-01` writing to `.cache/utilitylens.duckdb`, incremental by series id, with a
+      progress bar and a summary. Measure runtime for one team's season; note it.
+- [ ] **2.6 [Junie] Review pass:** "Review src/utilitylens for any path where data could
+      be written outside .cache or committed; review tests use only synthetic data."
+- [ ] Open the DuckDB in **DataGrip**, sanity-check counts, take screenshots.
+
+## Phase 3 — Analytics (Dec 15–21)
+- [ ] **3.1 Silhouette.** density raster per map from pos_samples (log-scaled, blurred,
+      thresholded) → PNG served by the API. Test on synthetic points.
+- [ ] **3.2 Setups + tells.** *(core done Dec 6: `setups.py` + `stats.py`, 20 synthetic tests; remaining: feed it real rounds + tune threshold A13)* Implement per ARCHITECTURE.md; expose `setups(team, map,
+      side)` returning setups with n, win %, timing band, best tells (Wilson interval).
+      Tune the clustering threshold; write the tuning note into METHODOLOGY.md.
+- [ ] **3.3 Operator profiler.** OP rounds, opening duels (first kill of round),
+      hold-spot clusters (DBSCAN on killer positions), angle lines, side split.
+- [ ] **3.4 What changed.** recent N series vs baseline; patch boundary from games.csv.
+- [ ] **3.5 Counter cards.** deterministic templates from setup/OP stats.
+- [ ] **3.6 [Junie]** property-style tests for setups and drift edge cases (n<3, empty).
+
+## Phase 4 — API + UI (Dec 21–29)
+- [ ] **4.1 FastAPI** endpoints: /teams, /maps, /atlas, /setups, /operator, /drift,
+      /silhouette/{map}.png, /dossier. Bind 127.0.0.1.
+- [ ] **4.2 Web app (WebStorm).** Vite + TypeScript + Canvas. Screens: picker → Atlas
+      (time slider, category toggles, uncertainty halos) → Setups → Operator → What
+      changed. Agree a style direction before coding: dark tactical theme, your own
+      colour palette and icons, no Riot art. Footer with Riot disclaimer.
+- [ ] **4.3 Zone editor:** coach draws/names polygons, saved to `.cache/zones.json`.
+- [ ] **4.4 Dossier** print view, one page per map; test "Save as PDF" in Chrome.
+
+## Phase 5 — Hardening (Dec 29–Jan 4)
+- [ ] Fresh-clone test on a second machine or clean folder following README only.
+- [ ] Performance: ingest + first screen timings recorded in README.
+- [ ] `/compliance-audit` → fix every finding.
+- [ ] Edge cases: team with GC-only data, low-rate series, invalid sessions, missing
+      supplement.
+
+## Phase 6 — Story (Jan 4–9)
+- [ ] Record video per `docs/DEMO_VIDEO_SCRIPT.md` (< 3:00), upload public to YouTube.
+- [ ] Finish `docs/METHODOLOGY.md`, `AI_SHOWCASE.md` (+ screenshots), README.
+- [ ] Optional: LinkedIn post linking AI_SHOWCASE (extra visibility for the bonus prize).
+
+## Phase 7 — Submit (Jan 10–11)
+- [ ] Fill Devpost from `docs/DEVPOST_SUBMISSION.md`. Submit by **Jan 11, 21:00 IST**.
+- [ ] Final `make guard` on the whole history:
+      `git log --all --name-only --pretty=format: | sort -u | python scripts/guard_no_data.py --stdin`
+- [ ] Keep the repo and video public and unchanged through Feb 3 2027.

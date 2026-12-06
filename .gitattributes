@@ -1,0 +1,6 @@
+# Normalise line endings in the repo; shell scripts and Makefile must stay LF so the
+# guard hooks run on Windows checkouts too.
+* text=auto
+*.sh text eol=lf
+Makefile text eol=lf
+*.py text eol=lf
