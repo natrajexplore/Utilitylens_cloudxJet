@@ -66,3 +66,15 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** — (fill in)
 - **Time saved (estimate):** —
 - **Screenshot:** `docs/showcase/2026-12-07-probe.png`
+
+### 2026-12-07 · Phase 2.1 (feed parser) · agent: Claude Code (Opus 5.5) · IDE: terminal — edit if run from the Air terminal
+- **Goal:** turn GRID feeds into rounds, kills and 2 s position samples, based only on verified fields.
+- **What the agent did:**
+  - Probed event shapes (field names and types only) before coding, which **caught a trap:** on kill events the `game.id`/`round.id` fields hold the *player* id. The parser instead follows the open round (A18). It also found that round ids repeat across games (A20).
+  - `src/utilitylens/feed.py`: pure generators (`parse_events`, `parse_feed`) with typed records; drops rolled-back games per session and flushes unfinished rounds as `complete=False`.
+  - `tests/test_feed.py`: 19 synthetic tests (lifecycle, rollback, sessions, weapon rules, sampling cadence, end-to-end `.zst`). Tests 130 → 149.
+  - Smoke test on 4 real series, counts only: every round has a winner and both sides, 100 % of kills have positions, 94–98 % have a weapon (the rest are ability kills), exactly 1 opening kill per round, about 1–5 s per series.
+- **IDE features that helped:** —
+- **Human correction:** — (fill in)
+- **Time saved (estimate):** —
+- **Screenshot:** `docs/showcase/2026-12-07-feed.png`

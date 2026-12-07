@@ -50,7 +50,7 @@ given to Junie so the AI showcase shows both agents.
 - [ ] **1.3 [Junie] Tests for gridio.py** (sessions + rollbacks) with synthetic envelopes.
 
 ## Phase 2 — Ingest to DuckDB (Dec 10–15)
-- [ ] **2.1 Feed parser.** Prompt:
+- [x] **2.1 Feed parser.** Prompt:
   > Implement `utilitylens/feed.py` using the verified paths from ASSUMPTIONS.md:
   > per session, drop rolled-back games, emit rounds (start, freeze end, end, winner,
   > sides), kills (t_in_round, killer/victim ids, weapon, positions, opening flag) and
