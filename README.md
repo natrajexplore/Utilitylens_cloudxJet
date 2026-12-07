@@ -17,9 +17,33 @@ Built for **Cloud9 x JetBrains: Sky's The Limit 2026**, Category 1 (VALORANT / G
 Changers), with PyCharm, WebStorm, DataGrip, JetBrains Air (Claude Agent) and Junie.
 How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
-> **Status: in active development.** The analytics core, data access layer and security
-> controls are built and tested; the ingest pipeline and UI are next. See
-> [What works today](#what-works-today) and [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+> **Status: in active development.** The streaming reader, feed parser, analytics core
+> and security controls are built and tested against the real data schema
+> (149 tests, all synthetic). The casts join, DuckDB cache and UI come next. See
+> [What works today](#what-works-today) and the [roadmap](#roadmap).
+
+**Contents:**
+[Problem](#the-problem) ·
+[Features](#what-the-coach-gets) ·
+[What's different](#what-makes-it-different) ·
+[How it works](#how-it-works) ·
+[Verified against real data](#verified-against-real-data) ·
+[What works today](#what-works-today) ·
+[Run it](#run-it-locally) ·
+[Security](#security--data-protection) ·
+[JetBrains + AI](#built-with-jetbrains--ai-agents) ·
+[Roadmap](#roadmap) ·
+[FAQ](#faq)
+
+### For judges: a 60-second tour
+
+| If you want to see… | Open |
+|---|---|
+| How agents were taught a data licence | [AGENTS.md](AGENTS.md) → [scripts/claude_bash_guard.py](scripts/claude_bash_guard.py) → [AI_SHOWCASE.md](AI_SHOWCASE.md) |
+| The "probe before you code" discipline | [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md): 20 assumptions, 4 proven **wrong** by probing before any code relied on them |
+| The analytics idea | [src/utilitylens/setups.py](src/utilitylens/setups.py) (fingerprints + tells) and [src/utilitylens/landing.py](src/utilitylens/landing.py) (throw model) |
+| Real-data parsing | [src/utilitylens/feed.py](src/utilitylens/feed.py) + [tests/test_feed.py](tests/test_feed.py) |
+| Security posture | [SECURITY.md](SECURITY.md): threats T1–T14, each mapped to a control and a test |
 
 ---
 
@@ -114,21 +138,64 @@ for t in fp.tells:
     print(t.describe())                          # "smoke Mid before 0:20 → B · … 78% (n=9)"
 ```
 
+### Example: parsing a feed
+
+```python
+from utilitylens.config import val_feed_path
+from utilitylens.feed import Kill, PositionSample, Round, parse_feed
+
+for rec in parse_feed(val_feed_path(series_id), series_id):   # streams; never decompresses to disk
+    if isinstance(rec, Round):           # game, number, map, sides, winner, win type, timings
+        ...
+    elif isinstance(rec, Kill):          # t_in_round, killer/victim + teams, weapon, positions, opening
+        ...
+    elif isinstance(rec, PositionSample):  # one per player per 2 s of the action phase
+        ...
+```
+
+Rolled-back games are dropped per feed session; a round cut off by a session break is
+yielded with `complete=False`, so it never counts as a result by accident.
+
+## Verified against real data
+
+Every field the code reads was first checked with a **value-free probe**
+(`make probe`): it prints key paths and types, never values, so it's safe in agent
+transcripts. Guesses stay marked `# VERIFY:` until a probe confirms them. The full log
+is [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md); these four guesses turned out to be
+**wrong**, and each would have quietly corrupted results:
+
+| # | The plausible guess | What the data actually does | How UtilityLens handles it |
+|---|---|---|---|
+| A14 | `includesFullState: true` means the event has a full snapshot | Feed start/end events are flagged full but carry **no** state | Skipped. They had been silently wiping the last real snapshot (regression test added) |
+| A18 | A kill's `game.id` / `round.id` say which game and round it belongs to | Those fields hold the **player's** id | Kills are attached to the round currently open in the stream |
+| A20 | Round ids are unique within a series | Round ids **repeat** across games | Rounds are always keyed by `(game_id, round_id)` |
+| A7 | Spike plants record the site | There is **no** site field | The site is inferred from the planter's position and labelled "inferred" |
+
+Also verified: 2D positions in centimetres, the round lifecycle and freeze-time
+markers, the weapon (the single changed key in the killer's per-round `weaponKills`),
+exactly one opening kill per round, Operator detection via inventory, and the
+supplement fields the landing model uses. One limit worth knowing for the demo: the
+2026 data is Game Changers only, and VCT/Masters series are from 2025.
+
 ## What works today
 
 | Area | State |
 |---|---|
 | Streaming reader: feed sessions, rollbacks, hardened JSONL | ✅ built + tested |
-| Index: team lookup by ID/alias, series by team/date/event, low-rate flag | ✅ built + tested (column names marked `# VERIFY:` until probed) |
+| Index: team lookup by ID/alias, series by team/date/event, low-rate flag | ✅ built + tested, columns verified |
+| **Feed parser:** rounds, kills, 2 s position samples | ✅ built + tested, smoke-tested on real series |
 | Landing model: projectile / aim-ray / map-targeted / self, quality rules | ✅ built + tested |
 | Setup fingerprints + tells with Wilson intervals | ✅ core built + tested |
 | Ability catalogue loader (validated) | ✅ built + tested |
 | Security controls (guards, hooks, CI, API hardening) | ✅ built + tested |
-| Feed parser, casts join, `make ingest` → DuckDB | 🚧 Phase 2 |
+| Casts join, ability catalogue, `make ingest` → DuckDB | 🚧 Phase 2 |
 | Silhouette, Operator profiler, drift, counter cards | 🚧 Phase 3 |
 | API endpoints, web UI, dossier | 🚧 Phase 4 |
 
-All tests use **synthetic fixtures only**. No real data appears anywhere in this repo.
+**149 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
+On real feeds the parser takes about 1–5 s per series. Smoke-test checks (counts only):
+every round has a winner and both sides, 100% of kills have positions, and 94–98% have
+a weapon (the rest are ability kills).
 
 ## Run it locally
 
@@ -192,9 +259,9 @@ Full threat model with each control mapped to its test: **[SECURITY.md](SECURITY
 ## Project layout
 
 ```
-src/utilitylens/   config · gridio · index · landing · setups · stats · catalogue · api
+src/utilitylens/   config · gridio · index · feed · landing · setups · stats · catalogue · api
 scripts/           guard_no_data · claude_bash_guard · claude_write_guard · pyrun.sh · probe_schema
-tests/             synthetic-fixture unit tests (security, setups, index, landing, guards)
+tests/             synthetic-fixture unit tests (feed, security, setups, index, landing, guards)
 docs/              product spec, architecture, methodology, build plan, assumptions, compliance
 web/               TypeScript + Vite + Canvas UI (Phase 4)
 .claude/ .junie/   agent rules and hooks: one rulebook (AGENTS.md) shared by both agents
@@ -212,6 +279,39 @@ web/               TypeScript + Vite + Canvas UI (Phase 4)
 
 Both agents work under the same guard hooks. The story of teaching agents a data
 licence is in [AI_SHOWCASE.md](AI_SHOWCASE.md).
+
+## Roadmap
+
+| Phase | Dates (2026–27) | Scope | State |
+|---|---|---|---|
+| S · Security | Dec 6 | Fail-closed guards, hooks, CI, API hardening | ✅ |
+| 1 · Learn the data | Dec 6–10 | Value-free probe, assumptions log, index | ✅ (1.3 Junie tests pending) |
+| 2 · Ingest | Dec 10–15 | Feed parser ✅ · casts join · catalogue · landing v1 · `make ingest` | 🚧 |
+| 3 · Analytics | Dec 15–21 | Silhouette, setups + tells on real rounds, Operator, drift, counters | 🚧 core done |
+| 4 · API + UI | Dec 21–29 | FastAPI endpoints, Canvas atlas, zone editor, dossier | ⏳ |
+| 5 · Hardening | Dec 29–Jan 4 | Fresh-clone test, timings, compliance audit, edge cases | ⏳ |
+| 6–7 · Story + submit | Jan 4–11 | Demo video, methodology, Devpost | ⏳ |
+
+Task-level detail: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+
+## FAQ
+
+**Why is there no hosted demo?** The GRID licence forbids hosting the data or anything
+derived from it. Everything runs on your machine, and setup takes about 10 minutes.
+
+**Are the landing points real?** They are **estimates**. The data has cast position,
+aim and velocity, not where the utility lands. Every estimate shows its method and
+confidence, and the UI labels it "estimated".
+
+**Why not ask an LLM to summarise the opponent?** Results have to be reproducible and
+traceable to rounds, and the licensed data must not go to a third-party API. Every
+insight is computed and shows its sample size.
+
+**Does it work for Game Changers teams?** Yes. It is the same pipeline and the same
+picker, and all of the 2026 data is Game Changers.
+
+**Why do some numbers show "n < 3: hidden"?** A pattern seen twice is an anecdote, not
+a tendency. We'd rather show nothing than mislead a coach.
 
 ## Data and licence notes
 
