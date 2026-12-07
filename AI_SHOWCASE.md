@@ -113,3 +113,14 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** — (fill in)
 - **Time saved (estimate):** —
 - **Screenshot:** `docs/showcase/2026-12-07-calibration.png`
+
+### 2026-12-07 · Phase 2.5 (`make ingest`) · agent: Claude Code (Opus 5.5) · IDE: terminal — edit if run from the Air terminal
+- **Goal:** one command that builds the local DuckDB cache for an opponent's season, incrementally and safely.
+- **What the agent did:**
+  - `src/utilitylens/ingest.py`: schema defined once (`TABLES` drives DDL and inserts); incremental by series id; **one transaction per series**, so a crash never leaves half a series; per-series error isolation with content-free messages; ambiguous team names list the ids to choose from; no `--db` flag, so it can only write inside the validated cache dir. Built-in progress bar rather than a new dependency.
+  - **Profiled instead of guessing:** the first season run took 13 s per series. `cProfile` showed the cause was a full extra JSON pass for rollbacks and slow row inserts. Fixes: pre-filter lines before parsing in the rollback pass, and column-wise inserts through DuckDB's NumPy scan (with explicit type casts). Result: **248 s → 90 s** for one team's season (19 series), with identical row counts.
+  - Consistency checks on the real cache (counts only): no orphan kills or casts, no duplicate rounds or cast ids. Tests 199 → 212 (12 ingest tests, end to end on an invented data root).
+- **IDE features that helped:** — (DataGrip: open `.cache/utilitylens.duckdb`, then screenshot)
+- **Human correction:** — (fill in)
+- **Time saved (estimate):** —
+- **Screenshot:** `docs/showcase/2026-12-07-ingest-datagrip.png`

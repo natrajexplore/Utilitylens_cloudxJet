@@ -5,6 +5,7 @@ from utilitylens.gridio import (
     last_full_state,
     read_jsonl_zst,
     rolled_back_game_ids,
+    rolled_back_game_ids_in_file,
 )
 
 
@@ -47,3 +48,7 @@ def test_last_full_state_ignores_full_flag_without_state(tmp_path):
     ]
     feed = write_zst_jsonl(tmp_path / "events_s-x_grid.jsonl.zst", envs)
     assert last_full_state(feed) == {0: {"games": [{"id": "g-9"}]}}
+
+
+def test_fast_rollback_scan_matches_full_scan(fake_feed):
+    assert rolled_back_game_ids_in_file(fake_feed) == rolled_back_game_ids(read_jsonl_zst(fake_feed))

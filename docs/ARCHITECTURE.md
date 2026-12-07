@@ -29,15 +29,22 @@
 ```
 
 ## Tables (DuckDB, built by `make ingest`)
+Schema lives in one place: `ingest.TABLES` (DDL and inserts are generated from it).
+Rounds are keyed by `(game_id, round_id)`: round ids repeat across games (A20).
+
 | Table | Key columns |
 |---|---|
-| `series` | series_id, event, stage, scheduled_start, has_supplement, low_rate |
-| `games` | game_id, series_id, map, patch, session, session_valid, team1/2 ids, winner |
-| `rounds` | game_id, round_no, start_ts, freeze_end_ts, end_ts, winner_team_id, team sides, plant_site?, win_type? |
-| `casts` | cast_id, game_id, round_no, t_round_s, player_id, team_id, agent, ability, slot, category, x,y,z, vx,vy,vz, view_xyz, quality, low_rate, land_x, land_y, land_method, land_conf |
-| `kills` | game_id, round_no, t_round_s, killer_id, victim_id, weapon, killer_xy, victim_xy, is_opening |
-| `pos_samples` | map, x, y (down-sampled, for silhouettes only) |
-| `zones` | map, zone_name, polygon (coach-drawn, local) |
+| `series` | series_id, event, stage, scheduled_start, has_supplement, low_rate, ingested_at |
+| `games` | game_id, series_id, map, patch, session, session_valid, team1_id, team2_id, winner_team_id |
+| `rounds` | series_id, session, game_id, round_id, round_no, map, start/freeze_end/end ts, winner_team_id, win_type, team_a/b id + side, complete |
+| `kills` | game_id, round_id, round_no, t_round_s, killer/victim id + team, weapon, killer_x/y, victim_x/y, is_opening, is_teamkill |
+| `casts` | cast_id, game_id, round_id, t_round_s, player_id, team_id, agent, side, ability, slot, category, kind, x/y/z, vx/vy/vz, view_x/y/z, quality, source, low_rate, weight, land_x, land_y, land_method, land_conf |
+| `pos_samples` | game_id, round_id, map, t_round_s, player_id, team_id, x, y, alive (every 2 s of the action phase) |
+| `ingest_log` | series_id, ingested_at, seconds, row counts, casts_dropped, schema_version |
+| `zones` | map, zone_name, polygon (coach-drawn, local; Phase 4.3) |
+
+`t_round_s` is seconds since freeze end (negative = buy phase). Ingest is incremental by
+series id and writes each series in one transaction; `--force` replaces a series.
 
 All `# VERIFY:` field paths in code must be confirmed with `scripts/probe_schema.py`
 before the ingest is trusted. Record findings in `docs/ASSUMPTIONS.md`.

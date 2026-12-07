@@ -23,7 +23,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from .gridio import EventRef, iter_events, read_jsonl_zst, rolled_back_game_ids
+from .gridio import EventRef, iter_events, rolled_back_game_ids_in_file
 
 ROUND_START = "game-started-round"
 ROUND_END = "game-ended-round"
@@ -337,6 +337,6 @@ def parse_feed(
     include_damage: bool = False,
 ) -> Iterator[Record]:
     """Two streaming passes over one feed: find rollbacks, then parse."""
-    rolled_back = rolled_back_game_ids(read_jsonl_zst(path))
+    rolled_back = rolled_back_game_ids_in_file(path)
     yield from parse_events(iter_events(path), series_id, rolled_back, sample_every,
                             include_damage)

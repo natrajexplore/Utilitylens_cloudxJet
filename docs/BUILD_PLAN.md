@@ -69,7 +69,7 @@ given to Junie so the AI showcase shows both agents.
 - [x] **2.4 Landing model v1.** *(done Dec 7: catalogue wired via `land_cast`; ballistic arc lost to heading + fitted distance on held-out series, adopted for 8 damaging abilities, A8)* Already scaffolded in `landing.py`; wire it to the
       catalogue and store land_x/land_y/method/conf. Add calibration for damaging
       projectiles using `player-damaged-player` events near the cast time.
-- [ ] **2.5 `make ingest`.** CLI `python -m utilitylens.ingest --team <id|name> --since
+- [x] **2.5 `make ingest`.** *(done Dec 7: one team's 2025–26 season = 19 series in 90 s (4.6 s/series), 15 MB cache; re-run with nothing new: 0.3 s)* CLI `python -m utilitylens.ingest --team <id|name> --since
       2025-06-01` writing to `.cache/utilitylens.duckdb`, incremental by series id, with a
       progress bar and a summary. Measure runtime for one team's season; note it.
 - [ ] **2.6 [Junie] Review pass:** "Review src/utilitylens for any path where data could

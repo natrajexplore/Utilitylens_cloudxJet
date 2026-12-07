@@ -19,7 +19,7 @@ How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
 > **Status: in active development.** The streaming reader, feed parser, casts join, analytics core
 > and security controls are built and tested against the real data schema
-> (199 tests, all synthetic). The casts join, ability catalogue and calibrated landing model are done; the DuckDB cache and UI come next. See
+> (212 tests, all synthetic). The whole ingest pipeline is done, from feeds to the DuckDB cache; analytics on real rounds and the UI come next. See
 > [What works today](#what-works-today) and the [roadmap](#roadmap).
 
 **Contents:**
@@ -190,11 +190,12 @@ supplement fields the landing model uses. One limit worth knowing for the demo: 
 | Setup fingerprints + tells with Wilson intervals | ✅ core built + tested |
 | **Ability catalogue:** 111 abilities (100 % of ids in the data), throw method + utility kind, validated loader | ✅ built + tested (throw speeds await calibration) |
 | Security controls (guards, hooks, CI, API hardening) | ✅ built + tested |
-| `make ingest` → DuckDB, Junie review pass | 🚧 Phase 2 |
+| **`make ingest` → DuckDB:** incremental, one transaction per series, progress + summary | ✅ built + tested (one team's season: 19 series in 90 s) |
+| Junie review pass, DataGrip sanity check | 🚧 Phase 2 |
 | Silhouette, Operator profiler, drift, counter cards | 🚧 Phase 3 |
 | API endpoints, web UI, dossier | 🚧 Phase 4 |
 
-**199 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
+**212 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
 On real feeds the parser takes about 1–5 s per series. Smoke-test checks (counts only):
 every round has a winner and both sides, 100% of kills have positions, and 94–98% have
 a weapon (the rest are ability kills).
@@ -214,7 +215,7 @@ cd Utilitylens_cloudxJet
 make setup          # venv, deps, git hooks, .env (STL_DATA_DIR=../stl-hackathon-2026-grid-starter)
 make check          # lint + tests + data guard: the same checks as CI
 
-# 3. Build the local cache for one opponent and start the app   (Phases 2–4)
+# 3. Build the local cache for one opponent (~5 s per series), then start the app (Phase 4)
 make ingest ARGS="--team <team name or id> --since 2025-06-01"
 make api            # http://127.0.0.1:8000  (loopback only, by design)
 make web            # http://localhost:5173
@@ -239,7 +240,7 @@ hackathon/
 | `make lint` | Ruff over `src`, `tests`, `scripts` |
 | `make check` | Lint + tests + full data/secret guard (tracked files and history) |
 | `make probe SERIES=<id>` | Value-free schema probe of one series: key paths and types only |
-| `make ingest ARGS=...` | Build `.cache/utilitylens.duckdb` for a team |
+| `make ingest ARGS=...` | Build `.cache/utilitylens.duckdb` for a team (`--team`, `--since`, `--event`, `--series`, `--force`); incremental, re-runs skip cached series |
 | `make api` / `make web` | Start the local API / web dev server |
 | `make guard` | Check staged files for data or secrets (also runs as pre-commit) |
 
@@ -261,9 +262,9 @@ Full threat model with each control mapped to its test: **[SECURITY.md](SECURITY
 ## Project layout
 
 ```
-src/utilitylens/   config · gridio · index · feed · casts · calibrate · landing · setups · stats · catalogue · api
+src/utilitylens/   config · gridio · index · feed · casts · calibrate · ingest · landing · setups · stats · catalogue · api
 scripts/           guard_no_data · claude_bash_guard · claude_write_guard · pyrun.sh · probe_schema
-tests/             synthetic-fixture unit tests (feed, casts, calibrate, catalogue, security, setups, index, landing, guards)
+tests/             synthetic-fixture unit tests (feed, casts, calibrate, catalogue, ingest, security, setups, index, landing, guards)
 docs/              product spec, architecture, methodology, build plan, assumptions, compliance
 web/               TypeScript + Vite + Canvas UI (Phase 4)
 .claude/ .junie/   agent rules and hooks: one rulebook (AGENTS.md) shared by both agents
@@ -288,7 +289,7 @@ licence is in [AI_SHOWCASE.md](AI_SHOWCASE.md).
 |---|---|---|---|
 | S · Security | Dec 6 | Fail-closed guards, hooks, CI, API hardening | ✅ |
 | 1 · Learn the data | Dec 6–10 | Value-free probe, assumptions log, index | ✅ (1.3 Junie tests pending) |
-| 2 · Ingest | Dec 10–15 | Feed parser ✅ · casts join ✅ · catalogue ✅ · landing v1 ✅ · `make ingest` | 🚧 |
+| 2 · Ingest | Dec 10–15 | Feed parser ✅ · casts join ✅ · catalogue ✅ · landing v1 ✅ · `make ingest` ✅ | ✅ (2.6 Junie review pending) |
 | 3 · Analytics | Dec 15–21 | Silhouette, setups + tells on real rounds, Operator, drift, counters | 🚧 core done |
 | 4 · API + UI | Dec 21–29 | FastAPI endpoints, Canvas atlas, zone editor, dossier | ⏳ |
 | 5 · Hardening | Dec 29–Jan 4 | Fresh-clone test, timings, compliance audit, edge cases | ⏳ |
