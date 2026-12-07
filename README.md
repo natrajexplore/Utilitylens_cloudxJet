@@ -19,7 +19,7 @@ How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
 > **Status: in active development.** The streaming reader, feed parser, casts join, analytics core
 > and security controls are built and tested against the real data schema
-> (180 tests, all synthetic). The casts join and ability catalogue are done; the DuckDB cache and UI come next. See
+> (199 tests, all synthetic). The casts join, ability catalogue and calibrated landing model are done; the DuckDB cache and UI come next. See
 > [What works today](#what-works-today) and the [roadmap](#roadmap).
 
 **Contents:**
@@ -40,7 +40,7 @@ How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 | If you want to see… | Open |
 |---|---|
 | How agents were taught a data licence | [AGENTS.md](AGENTS.md) → [scripts/claude_bash_guard.py](scripts/claude_bash_guard.py) → [AI_SHOWCASE.md](AI_SHOWCASE.md) |
-| The "probe before you code" discipline | [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md): 24 assumptions, 5 proven **wrong** by probing before any code relied on them |
+| The "probe before you code" discipline | [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md): 25 assumptions, 6 proven **wrong** by probing before any code relied on them |
 | The analytics idea | [src/utilitylens/setups.py](src/utilitylens/setups.py) (fingerprints + tells) and [src/utilitylens/landing.py](src/utilitylens/landing.py) (throw model) |
 | Real-data parsing | [src/utilitylens/feed.py](src/utilitylens/feed.py) + [tests/test_feed.py](tests/test_feed.py) |
 | Security posture | [SECURITY.md](SECURITY.md): threats T1–T14, each mapped to a control and a test |
@@ -161,7 +161,7 @@ yielded with `complete=False`, so it never counts as a result by accident.
 Every field the code reads was first checked with a **value-free probe**
 (`make probe`): it prints key paths and types, never values, so it's safe in agent
 transcripts. Guesses stay marked `# VERIFY:` until a probe confirms them. The full log
-is [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md); these four guesses turned out to be
+is [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md); these five guesses turned out to be
 **wrong**, and each would have quietly corrupted results:
 
 | # | The plausible guess | What the data actually does | How UtilityLens handles it |
@@ -169,6 +169,7 @@ is [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md); these four guesses turned out to 
 | A14 | `includesFullState: true` means the event has a full snapshot | Feed start/end events are flagged full but carry **no** state | Skipped. They had been silently wiping the last real snapshot (regression test added) |
 | A18 | A kill's `game.id` / `round.id` say which game and round it belongs to | Those fields hold the **player's** id | Kills are attached to the round currently open in the stream |
 | A20 | Round ids are unique within a series | Round ids **repeat** across games | Rounds are always keyed by `(game_id, round_id)` |
+| A8 | A ballistic arc from launch speed predicts where thrown utility lands | On held-out series, a plain **heading + fitted distance** beat the arc for every damaging projectile | Calibrated distances adopted for 8 abilities: 6.6–10.3 m median error vs 15–25 m for “at the caster” |
 | A7 | Spike plants record the site | There is **no** site field | The site is inferred from the planter's position and labelled "inferred" |
 
 Also verified: 2D positions in centimetres, the round lifecycle and freeze-time
@@ -185,15 +186,15 @@ supplement fields the landing model uses. One limit worth knowing for the demo: 
 | Index: team lookup by ID/alias, series by team/date/event, low-rate flag | ✅ built + tested, columns verified |
 | **Feed parser:** rounds, kills, 2 s position samples | ✅ built + tested, smoke-tested on real series |
 | **Casts join:** supplement ⨝ rounds ⨝ rosters, quality rules, low-rate weighting | ✅ built + tested, smoke-tested on real series |
-| Landing model: projectile / aim-ray / map-targeted / self, quality rules | ✅ built + tested |
+| **Landing model:** wired to the catalogue; damaging projectiles **calibrated against damage events** (holdout median error 6.6–10.3 m vs 15–25 m baseline) | ✅ built + tested |
 | Setup fingerprints + tells with Wilson intervals | ✅ core built + tested |
 | **Ability catalogue:** 111 abilities (100 % of ids in the data), throw method + utility kind, validated loader | ✅ built + tested (throw speeds await calibration) |
 | Security controls (guards, hooks, CI, API hardening) | ✅ built + tested |
-| Landing v1 on real casts + calibration, `make ingest` → DuckDB | 🚧 Phase 2 |
+| `make ingest` → DuckDB, Junie review pass | 🚧 Phase 2 |
 | Silhouette, Operator profiler, drift, counter cards | 🚧 Phase 3 |
 | API endpoints, web UI, dossier | 🚧 Phase 4 |
 
-**180 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
+**199 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
 On real feeds the parser takes about 1–5 s per series. Smoke-test checks (counts only):
 every round has a winner and both sides, 100% of kills have positions, and 94–98% have
 a weapon (the rest are ability kills).
@@ -260,9 +261,9 @@ Full threat model with each control mapped to its test: **[SECURITY.md](SECURITY
 ## Project layout
 
 ```
-src/utilitylens/   config · gridio · index · feed · casts · landing · setups · stats · catalogue · api
+src/utilitylens/   config · gridio · index · feed · casts · calibrate · landing · setups · stats · catalogue · api
 scripts/           guard_no_data · claude_bash_guard · claude_write_guard · pyrun.sh · probe_schema
-tests/             synthetic-fixture unit tests (feed, casts, security, setups, index, landing, guards)
+tests/             synthetic-fixture unit tests (feed, casts, calibrate, catalogue, security, setups, index, landing, guards)
 docs/              product spec, architecture, methodology, build plan, assumptions, compliance
 web/               TypeScript + Vite + Canvas UI (Phase 4)
 .claude/ .junie/   agent rules and hooks: one rulebook (AGENTS.md) shared by both agents
@@ -287,7 +288,7 @@ licence is in [AI_SHOWCASE.md](AI_SHOWCASE.md).
 |---|---|---|---|
 | S · Security | Dec 6 | Fail-closed guards, hooks, CI, API hardening | ✅ |
 | 1 · Learn the data | Dec 6–10 | Value-free probe, assumptions log, index | ✅ (1.3 Junie tests pending) |
-| 2 · Ingest | Dec 10–15 | Feed parser ✅ · casts join ✅ · catalogue ✅ · landing v1 · `make ingest` | 🚧 |
+| 2 · Ingest | Dec 10–15 | Feed parser ✅ · casts join ✅ · catalogue ✅ · landing v1 ✅ · `make ingest` | 🚧 |
 | 3 · Analytics | Dec 15–21 | Silhouette, setups + tells on real rounds, Operator, drift, counters | 🚧 core done |
 | 4 · API + UI | Dec 21–29 | FastAPI endpoints, Canvas atlas, zone editor, dossier | ⏳ |
 | 5 · Hardening | Dec 29–Jan 4 | Fresh-clone test, timings, compliance audit, edge cases | ⏳ |

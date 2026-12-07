@@ -16,6 +16,7 @@ Rules (AGENTS.md §2, supplement README, docs/ASSUMPTIONS.md A15, A16, A21–A23
 from __future__ import annotations
 
 import bisect
+import dataclasses
 from collections import Counter
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
@@ -23,11 +24,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from .catalogue import Ability
 from .config import val_supplement_path
 from .feed import Round, parse_ts
 from .gridio import read_jsonl_zst
 from .index import meta_table
-from .landing import Vec3, choose_caster_state
+from .landing import CasterState, Vec3, choose_caster_state, estimate_from_state
 
 # 5 Hz frames are ~200 ms apart, 1 Hz frames ~1000 ms (supplement README).
 LOW_RATE_GAP_MS = 600.0
@@ -67,6 +69,16 @@ class Cast:
     source: str  # interpolated | frame_before | frame_after
     low_rate: bool
     weight: float
+    # filled by land_cast(); landing points are ESTIMATES (AGENTS.md §2)
+    category: str | None = None
+    kind: str | None = None
+    land_x: float | None = None
+    land_y: float | None = None
+    land_method: str | None = None
+    land_conf: float | None = None
+
+    def caster_state(self) -> CasterState:
+        return CasterState(self.position, self.view, self.velocity, self.quality, self.source)
 
 
 # --- rosters ----------------------------------------------------------------------------
@@ -209,6 +221,17 @@ def build_casts(
             quality=state.quality, source=state.source,
             low_rate=low, weight=LOW_RATE_WEIGHT if low else 1.0,
         )
+
+
+def land_cast(cast: Cast, catalogue: dict[str, Ability]) -> Cast:
+    """Attach category, kind and the landing estimate. Unknown abilities → 'other'."""
+    ab = catalogue.get(cast.ability or "")
+    category = ab.category if ab else "other"
+    est = estimate_from_state(cast.caster_state(), category,
+                              ab.landing_params() if ab else None, low_rate=cast.low_rate)
+    return dataclasses.replace(
+        cast, category=category, kind=ab.kind if ab else "other",
+        land_x=est.x, land_y=est.y, land_method=est.method, land_conf=est.confidence)
 
 
 def load_casts(

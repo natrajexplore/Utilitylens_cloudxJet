@@ -66,7 +66,7 @@ given to Junie so the AI showcase shows both agents.
   > `abilities.yaml` with category (projectile/aim_ray/map_targeted/self/other), and
   > initial speed/range guesses marked `verify: true`. Explain each uncertain row to me
   > so I can confirm it.
-- [ ] **2.4 Landing model v1.** Already scaffolded in `landing.py`; wire it to the
+- [x] **2.4 Landing model v1.** *(done Dec 7: catalogue wired via `land_cast`; ballistic arc lost to heading + fitted distance on held-out series, adopted for 8 damaging abilities, A8)* Already scaffolded in `landing.py`; wire it to the
       catalogue and store land_x/land_y/method/conf. Add calibration for damaging
       projectiles using `player-damaged-player` events near the cast time.
 - [ ] **2.5 `make ingest`.** CLI `python -m utilitylens.ingest --team <id|name> --since

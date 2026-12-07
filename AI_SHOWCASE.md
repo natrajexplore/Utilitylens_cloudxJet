@@ -102,3 +102,14 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** asked the agent to make sure every row is valid. The agent then checked the newest agents (Miks, Veto) and the Harbor 11.10 rework against published ability descriptions and fixed 11 rows. The rework also explained the slot changes seen in the data (A24)
 - **Time saved (estimate):** —
 - **Screenshot:** `docs/showcase/2026-12-07-catalogue.png`
+
+### 2026-12-07 · Phase 2.4 (landing model v1 + calibration) · agent: Claude Code (Opus 5.5) · IDE: terminal — edit if run from the Air terminal
+- **Goal:** attach a labelled landing estimate to every cast and replace guessed physics with numbers fitted to the data.
+- **What the agent did:**
+  - Probed damage events (source = weapon or ability id, A25), then added an opt-in `Damage` record to `feed.py`, `land_cast()` to `casts.py` and `calibrate.py` (cast → first-damage matching, speed and distance fits, holdout).
+  - **Let the data overrule the plan:** the ballistic arc the spec called for left 11–16 m of median error. Two simple baselines showed a heading + fitted distance did better for every ability. The agent confirmed it on held-out series (6.6–10.3 m vs 15–25 m for "at the caster") before adopting it for 8 abilities, and kept guesses flagged where no ground truth exists.
+  - Every probe and fit printed aggregates only. The one diagnostic cache lived in gitignored `.cache/` and was deleted afterwards. Tests 180 → 199.
+- **IDE features that helped:** —
+- **Human correction:** — (fill in)
+- **Time saved (estimate):** —
+- **Screenshot:** `docs/showcase/2026-12-07-calibration.png`

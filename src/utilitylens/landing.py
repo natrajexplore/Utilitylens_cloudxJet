@@ -130,8 +130,17 @@ def estimate_landing(
     low_rate: bool = False,
 ) -> LandingEstimate:
     """Dispatch on ability category (see abilities.yaml)."""
+    return estimate_from_state(choose_caster_state(record), category, params, low_rate)
+
+
+def estimate_from_state(
+    state: CasterState | None,
+    category: str,
+    params: dict[str, float] | None = None,
+    low_rate: bool = False,
+) -> LandingEstimate:
+    """Same as `estimate_landing`, for a caster state that was already chosen."""
     params = params or {}
-    state = choose_caster_state(record)
     if state is None:
         return LandingEstimate(None, None, None, "no_state", 0.0)
 

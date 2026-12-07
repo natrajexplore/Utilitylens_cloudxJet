@@ -40,9 +40,15 @@ def test_physics_present_where_the_method_needs_it(shipped):
             assert a.launch_speed is None and a.max_range is None, aid
 
 
-def test_nothing_is_marked_calibrated_yet(shipped):
-    # Phase 2.4 flips verify to false only for numbers fitted to damage events (A8).
-    assert all(a.verify for a in shipped.values())
+def test_only_damage_calibrated_rows_are_unflagged(shipped):
+    # Phase 2.4 cleared `verify` only for damaging projectiles fitted to damage events
+    # (A8): they use heading + a fitted distance. Everything else is still a guess.
+    calibrated = {aid for aid, a in shipped.items() if not a.verify}
+    assert len(calibrated) >= 5
+    for aid in calibrated:
+        a = shipped[aid]
+        assert a.category == "aim_ray" and a.max_range, aid
+        assert a.kind in {"molly", "trap"}, aid
 
 
 def test_core_utility_is_filterable(shipped):

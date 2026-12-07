@@ -30,6 +30,7 @@ ROUND_END = "game-ended-round"
 FREEZE_END = "round-ended-freezetime"
 ROUND_WON = "team-won-round"
 KILL = "player-killed-player"
+DAMAGE = "player-damaged-player"
 
 DEFAULT_SAMPLE_EVERY_S = 2.0
 
@@ -90,7 +91,24 @@ class PositionSample:
     alive: bool | None
 
 
-Record = Round | Kill | PositionSample
+@dataclass(frozen=True)
+class Damage:
+    """One damage event (only emitted with `include_damage=True`; used for calibration)."""
+
+    series_id: str
+    session: int
+    game_id: str
+    round_id: str
+    occurred_at: str
+    t_in_round: float | None
+    attacker_id: str | None
+    victim_id: str | None
+    source: str | None  # weapon or ability id (A25)
+    attacker_xy: XY | None
+    victim_xy: XY | None
+
+
+Record = Round | Kill | PositionSample | Damage
 
 
 # --- small, defensive accessors ---------------------------------------------------------
@@ -127,6 +145,14 @@ def xy(pos: Any) -> XY | None:
     if not isinstance(x, int | float) or not isinstance(y, int | float):
         return None
     return float(x), float(y)
+
+
+def damage_source(event: dict[str, Any]) -> str | None:
+    """`actor.stateDelta.round.damageDealtSources[0].source.name` (A25: always one entry)."""
+    srcs = _get(event, "actor", "stateDelta", "round", "damageDealtSources")
+    if isinstance(srcs, list) and len(srcs) == 1:
+        return _str(_get(srcs[0], "source", "name"))
+    return None
 
 
 def kill_weapon(event: dict[str, Any]) -> str | None:
@@ -177,8 +203,9 @@ def parse_events(
     series_id: str,
     rolled_back: dict[int, set[str]] | None = None,
     sample_every: float = DEFAULT_SAMPLE_EVERY_S,
+    include_damage: bool = False,
 ) -> Iterator[Record]:
-    """Turn a stream of events into Round / Kill / PositionSample records.
+    """Turn a stream of events into Round / Kill / PositionSample (/ Damage) records.
 
     Kills and samples are yielded as they occur; a Round is yielded when it ends (or,
     marked `complete=False`, when its session ends first). Positions are sampled only in
@@ -252,6 +279,15 @@ def parse_events(
                 opening=_get(e, "actor", "stateDelta", "round", "firstKill") is True,
                 teamkill=bool(killer_team) and killer_team == victim_team,
             )
+        elif etype == DAMAGE and include_damage:
+            yield Damage(
+                series_id=series_id, session=ref.session, game_id=cur.game_id,
+                round_id=cur.round_id, occurred_at=ref.occurred_at, t_in_round=cur.t(ts),
+                attacker_id=_str(_get(e, "actor", "id")), victim_id=_str(_get(e, "target", "id")),
+                source=damage_source(e),
+                attacker_xy=xy(_get(e, "actor", "state", "game", "position")),
+                victim_xy=xy(_get(e, "target", "state", "game", "position")),
+            )
         elif etype == ROUND_END and _str(_get(e, "target", "id")) == cur.round_id:
             yield close(ref.occurred_at, complete=True)
             cur, last_sample = None, {}
@@ -295,8 +331,12 @@ def _samples(
 
 
 def parse_feed(
-    path: str | Path, series_id: str, sample_every: float = DEFAULT_SAMPLE_EVERY_S
+    path: str | Path,
+    series_id: str,
+    sample_every: float = DEFAULT_SAMPLE_EVERY_S,
+    include_damage: bool = False,
 ) -> Iterator[Record]:
     """Two streaming passes over one feed: find rollbacks, then parse."""
     rolled_back = rolled_back_game_ids(read_jsonl_zst(path))
-    yield from parse_events(iter_events(path), series_id, rolled_back, sample_every)
+    yield from parse_events(iter_events(path), series_id, rolled_back, sample_every,
+                            include_damage)

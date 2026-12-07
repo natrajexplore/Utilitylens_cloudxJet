@@ -13,8 +13,9 @@
 #   self / other plotted at the caster (other = steered, curved or unknown)
 # kind: smoke | flash | molly | recon | wall | heal | trap | other  (UI filters)
 #
-# Speeds in cm/s, ranges in cm. EVERY number below is a guess and keeps `verify: true`
-# until Phase 2.4 calibrates it (docs/ASSUMPTIONS.md A8). Ultimates missing here never
+# Speeds in cm/s, ranges in cm. Numbers are guesses (`verify: true`) unless the row says
+# `calibrated`: those 8 damaging projectiles were fitted to damage events in Phase 2.4
+# (heading + fitted distance beat the ballistic arc on held-out series; ASSUMPTIONS A8). Ultimates missing here never
 # appear as casts in the supplement.
 
 
@@ -75,13 +76,13 @@ rolling-thunder:  # wide stun cone
   verify: true
 
 # --- brimstone ---
-incendiary:
+incendiary:  # calibrated 2.4: heading + fitted distance, holdout median error 8.8 m (caster position: 23.9 m)
   character: "brimstone"
   slot: ABILITY_1
-  category: projectile
+  category: aim_ray
   kind: molly
-  launch_speed: 1500
-  verify: true
+  max_range: 2000
+  verify: false
 sky-smoke:
   character: "brimstone"
   slot: ABILITY_2
@@ -373,13 +374,13 @@ zero-point:
   kind: recon
   launch_speed: 1500
   verify: true
-frag-ment:
+frag-ment:  # calibrated 2.4: heading + fitted distance, holdout median error 7.1 m (caster position: 19.3 m)
   character: "kay/o"
   slot: GRENADE
-  category: projectile
+  category: aim_ray
   kind: molly
-  launch_speed: 1500
-  verify: true
+  max_range: 1800
+  verify: false
 null-cmd:
   character: "kay/o"
   slot: ULTIMATE
@@ -402,13 +403,13 @@ turret:
   kind: other
   max_range: 600
   verify: true
-nanoswarm:
+nanoswarm:  # calibrated 2.4: heading + fitted distance, holdout median error 8.5 m (caster position: 24.3 m)
   character: "killjoy"
   slot: GRENADE
-  category: projectile
+  category: aim_ray
   kind: molly
-  launch_speed: 1500
-  verify: true
+  max_range: 2600
+  verify: false
 lockdown:
   character: "killjoy"
   slot: ULTIMATE
@@ -495,13 +496,13 @@ from-the-shadows:  # teleport anywhere on the map
   verify: true
 
 # --- phoenix ---
-hot-hands:
+hot-hands:  # calibrated 2.4: heading + fitted distance, holdout median error 6.6 m (caster position: 20.1 m)
   character: "phoenix"
   slot: ABILITY_1
-  category: projectile
+  category: aim_ray
   kind: molly
-  launch_speed: 1500
-  verify: true
+  max_range: 1800
+  verify: false
 curveball:  # curves left/right; short, so plotted at the caster
   character: "phoenix"
   slot: ABILITY_2
@@ -523,13 +524,13 @@ blast-pack:  # satchel, also used for movement
   kind: other
   launch_speed: 1500
   verify: true
-paint-shells:
+paint-shells:  # calibrated 2.4: heading + fitted distance, holdout median error 9.5 m (caster position: 23.6 m)
   character: "raze"
   slot: ABILITY_2
-  category: projectile
+  category: aim_ray
   kind: molly
-  launch_speed: 1500
-  verify: true
+  max_range: 2500
+  verify: false
 boom-bot:
   character: "raze"
   slot: GRENADE
@@ -614,13 +615,13 @@ seekers:
   verify: true
 
 # --- sova ---
-shock-bolt:  # charged bow shot with bounces; speed guessed
+shock-bolt:  # calibrated 2.4: heading + fitted distance, holdout median error 8.4 m (caster position: 21.1 m)
   character: "sova"
   slot: ABILITY_1
-  category: projectile
+  category: aim_ray
   kind: molly
-  launch_speed: 2500
-  verify: true
+  max_range: 2000
+  verify: false
 recon-bolt:  # charged bow shot with bounces; speed guessed
   character: "sova"
   slot: ABILITY_2
@@ -704,13 +705,13 @@ toxic-screen:  # long gas wall along the aim line
   kind: wall
   max_range: 5000
   verify: true
-snake-bite:
+snake-bite:  # calibrated 2.4: heading + fitted distance, holdout median error 7.8 m (caster position: 22.4 m)
   character: "viper"
   slot: GRENADE
-  category: projectile
+  category: aim_ray
   kind: molly
-  launch_speed: 1500
-  verify: true
+  max_range: 1800
+  verify: false
 "viper's-pit":  # cloud centred on the caster
   character: "viper"
   slot: ULTIMATE
@@ -733,13 +734,13 @@ arc-rose:  # placed on a surface
   kind: flash
   max_range: 1000
   verify: true
-razorvine:  # thrown slowing/damage field
+razorvine:  # calibrated 2.4: heading + fitted distance, holdout median error 10.3 m (caster position: 25.3 m)
   character: "vyse"
   slot: GRENADE
-  category: projectile
+  category: aim_ray
   kind: trap
-  launch_speed: 1500
-  verify: true
+  max_range: 2300
+  verify: false
 steel-garden:
   character: "vyse"
   slot: ULTIMATE
