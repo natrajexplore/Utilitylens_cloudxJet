@@ -56,7 +56,7 @@ given to Junie so the AI showcase shows both agents.
   > sides), kills (t_in_round, killer/victim ids, weapon, positions, opening flag) and
   > down-sampled position samples (every 2 s per player). Pure generator functions +
   > tests with synthetic envelopes.
-- [ ] **2.2 Casts join.** Prompt:
+- [x] **2.2 Casts join.** Prompt:
   > Implement `utilitylens/casts.py`: stream the supplement, keep `in_grid`, choose the
   > position per quality rules (AGENTS.md §2), join to rounds by game_id + occurred_at,
   > attach team/agent from rosters, flag low_rate. Tests with synthetic records for every

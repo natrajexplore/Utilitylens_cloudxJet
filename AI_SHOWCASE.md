@@ -78,3 +78,15 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** — (fill in)
 - **Time saved (estimate):** —
 - **Screenshot:** `docs/showcase/2026-12-07-feed.png`
+
+### 2026-12-07 · Phase 2.2 (casts join) · agent: Claude Code (Opus 5.5) · IDE: terminal — edit if run from the Air terminal
+- **Goal:** turn the ability supplement into labelled casts: position by quality rules, round, team, agent, side, low-rate flag.
+- **What the agent did:**
+  - Read the supplement README and probed field names only (rosters CSV headers, ability-event shape) before coding.
+  - `src/utilitylens/casts.py`: `RoundIndex` (bisect by game + time; an open round runs until the next one), roster lookup, quality rules reused from `landing.py`, low-rate detection from the frame gap itself, drop reasons counted in `stats` rather than silently lost.
+  - `tests/test_casts.py`: 23 synthetic tests covering every quality value, the side swap at half time, buy-phase casts, malformed records and streaming. Tests 149 → 172.
+  - Smoke test on 4 real series (counts only): 100 % of kept casts labelled with team, agent and side; low-rate flag matched exactly the VCT Americas series; investigated the only drops (2 %, one game with gaps between rounds) and logged it as A23 instead of guessing.
+- **IDE features that helped:** —
+- **Human correction:** — (fill in)
+- **Time saved (estimate):** —
+- **Screenshot:** `docs/showcase/2026-12-07-casts.png`
