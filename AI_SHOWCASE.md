@@ -154,3 +154,13 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** — (fill in)
 - **Time saved (estimate):** —
 - **Screenshot:** `docs/showcase/2026-12-07-dossier.png`
+
+### 2026-12-07 · Phase 5–6 (fresh-clone test, video script) · agent: Claude Code (Opus 5.5) · IDE: terminal — edit if run from the Air terminal
+- **Goal:** prove a judge can run the public repo, and write a video script the app can back up.
+- **What the agent did:**
+  - Cloned from GitHub and followed the README: install, 276 tests, ingest, web build, every screen. Found and fixed a wrong claim that the manual steps work in Windows PowerShell.
+  - Rehearsed the demo clicks in the real app. The old draft promised features that don't exist (halo hover, duels by side) and invented numbers, so the script was rewritten around what the screens show.
+- **IDE features that helped:** —
+- **Human correction:** — (fill in)
+- **Time saved (estimate):** —
+- **Screenshot:** —

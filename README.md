@@ -228,13 +228,14 @@ Open **http://127.0.0.1:8000**, pick the opponent and a map. For UI development,
 `make api` and `make web` (Vite dev server on http://127.0.0.1:5173) instead of `make app`.
 
 #### Without make (e.g. plain Windows)
-`make` isn't installed by default on Windows. The same steps by hand (PowerShell or Git
-Bash; on macOS/Linux use `.venv/bin/python`):
+`make` isn't installed by default on Windows. Run the same steps by hand in **Git Bash**
+(it comes with Git for Windows; Windows PowerShell 5.1 doesn't accept `&&`). On
+macOS/Linux use `.venv/bin/python`. Do step 1 and the clone above first, then:
 
 ```bash
 python -m venv .venv
 .venv/Scripts/python -m pip install -e ".[dev]"
-copy .env.example .env                       # cp on Git Bash; edit STL_DATA_DIR if needed
+cp .env.example .env                         # edit STL_DATA_DIR if the data is elsewhere
 sh scripts/install_git_hooks.sh              # optional for judges: data-leak guard hooks
 .venv/Scripts/python -m pytest -q            # 276 synthetic tests
 .venv/Scripts/python -m utilitylens.ingest --team "<team name or id>" --since 2025-06-01
@@ -242,7 +243,7 @@ cd web && npm ci && npm run build && cd ..
 .venv/Scripts/python -m utilitylens.api      # http://127.0.0.1:8000
 ```
 
-#### Timings (measured Dec 7 2026 on a Windows laptop, fresh folder)
+#### Timings (measured Dec 7 2026 on a Windows laptop, fresh folder; a fresh GitHub clone gave similar times)
 | Step | Time |
 |---|---|
 | venv + `pip install -e ".[dev]"` | 2 min 40 s |
@@ -260,7 +261,7 @@ hackathon/
 ```
 
 **Windows:** the Makefile detects Windows and uses `.venv/Scripts/python.exe`. Without
-`make`, run each target's commands in Git Bash or PowerShell, or use WSL.
+`make`, use the Git Bash steps above, or WSL.
 
 ### Commands
 

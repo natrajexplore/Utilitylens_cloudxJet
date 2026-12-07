@@ -99,8 +99,8 @@ given to Junie so the AI showcase shows both agents.
 - [x] **4.4 Dossier** print view, one page per map; test "Save as PDF" in Chrome.
 
 ## Phase 5 — Hardening (Dec 29–Jan 4)
-- [ ] Fresh-clone test on a second machine or clean folder following README only.
-      *(Dec 7: passed from a clean-folder copy of the working tree; repeat from GitHub after the push)*
+- [x] Fresh-clone test on a second machine or clean folder following README only.
+      *(Dec 7: passed from a GitHub clone of `ee25f9b`, Git Bash steps, existing data folder; fixed the README's PowerShell claim)*
 - [x] Performance: ingest + first screen timings recorded in README.
 - [ ] `/compliance-audit` → fix every finding.
       *(Dec 7: audit run. Open, human: `.idea/`/`.air/` evidence, showcase screenshots, AI_SHOWCASE blanks, VOD spot-check)*
