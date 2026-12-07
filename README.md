@@ -19,7 +19,7 @@ How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
 > **Status: in active development.** The streaming reader, feed parser, casts join, analytics core
 > and security controls are built and tested against the real data schema
-> (172 tests, all synthetic). The casts join is done; the DuckDB cache and UI come next. See
+> (180 tests, all synthetic). The casts join and ability catalogue are done; the DuckDB cache and UI come next. See
 > [What works today](#what-works-today) and the [roadmap](#roadmap).
 
 **Contents:**
@@ -40,7 +40,7 @@ How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 | If you want to see… | Open |
 |---|---|
 | How agents were taught a data licence | [AGENTS.md](AGENTS.md) → [scripts/claude_bash_guard.py](scripts/claude_bash_guard.py) → [AI_SHOWCASE.md](AI_SHOWCASE.md) |
-| The "probe before you code" discipline | [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md): 23 assumptions, 4 proven **wrong** by probing before any code relied on them |
+| The "probe before you code" discipline | [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md): 24 assumptions, 5 proven **wrong** by probing before any code relied on them |
 | The analytics idea | [src/utilitylens/setups.py](src/utilitylens/setups.py) (fingerprints + tells) and [src/utilitylens/landing.py](src/utilitylens/landing.py) (throw model) |
 | Real-data parsing | [src/utilitylens/feed.py](src/utilitylens/feed.py) + [tests/test_feed.py](tests/test_feed.py) |
 | Security posture | [SECURITY.md](SECURITY.md): threats T1–T14, each mapped to a control and a test |
@@ -187,13 +187,13 @@ supplement fields the landing model uses. One limit worth knowing for the demo: 
 | **Casts join:** supplement ⨝ rounds ⨝ rosters, quality rules, low-rate weighting | ✅ built + tested, smoke-tested on real series |
 | Landing model: projectile / aim-ray / map-targeted / self, quality rules | ✅ built + tested |
 | Setup fingerprints + tells with Wilson intervals | ✅ core built + tested |
-| Ability catalogue loader (validated) | ✅ built + tested |
+| **Ability catalogue:** 111 abilities (100 % of ids in the data), throw method + utility kind, validated loader | ✅ built + tested (throw speeds await calibration) |
 | Security controls (guards, hooks, CI, API hardening) | ✅ built + tested |
-| Ability catalogue, landing v1 on real casts, `make ingest` → DuckDB | 🚧 Phase 2 |
+| Landing v1 on real casts + calibration, `make ingest` → DuckDB | 🚧 Phase 2 |
 | Silhouette, Operator profiler, drift, counter cards | 🚧 Phase 3 |
 | API endpoints, web UI, dossier | 🚧 Phase 4 |
 
-**172 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
+**180 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
 On real feeds the parser takes about 1–5 s per series. Smoke-test checks (counts only):
 every round has a winner and both sides, 100% of kills have positions, and 94–98% have
 a weapon (the rest are ability kills).
@@ -287,7 +287,7 @@ licence is in [AI_SHOWCASE.md](AI_SHOWCASE.md).
 |---|---|---|---|
 | S · Security | Dec 6 | Fail-closed guards, hooks, CI, API hardening | ✅ |
 | 1 · Learn the data | Dec 6–10 | Value-free probe, assumptions log, index | ✅ (1.3 Junie tests pending) |
-| 2 · Ingest | Dec 10–15 | Feed parser ✅ · casts join ✅ · catalogue · landing v1 · `make ingest` | 🚧 |
+| 2 · Ingest | Dec 10–15 | Feed parser ✅ · casts join ✅ · catalogue ✅ · landing v1 · `make ingest` | 🚧 |
 | 3 · Analytics | Dec 15–21 | Silhouette, setups + tells on real rounds, Operator, drift, counters | 🚧 core done |
 | 4 · API + UI | Dec 21–29 | FastAPI endpoints, Canvas atlas, zone editor, dossier | ⏳ |
 | 5 · Hardening | Dec 29–Jan 4 | Fresh-clone test, timings, compliance audit, edge cases | ⏳ |

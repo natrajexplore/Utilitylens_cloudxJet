@@ -61,7 +61,7 @@ given to Junie so the AI showcase shows both agents.
   > position per quality rules (AGENTS.md §2), join to rounds by game_id + occurred_at,
   > attach team/agent from rosters, flag low_rate. Tests with synthetic records for every
   > quality value.
-- [ ] **2.3 Ability catalogue.** Prompt:
+- [x] **2.3 Ability catalogue.** *(done Dec 7: 111 ids, 100 % coverage; Miks, Veto and Harbor rows checked against published ability descriptions)* Prompt:
   > List every distinct (character, ability, slot) in the casts. Draft
   > `abilities.yaml` with category (projectile/aim_ray/map_targeted/self/other), and
   > initial speed/range guesses marked `verify: true`. Explain each uncertain row to me

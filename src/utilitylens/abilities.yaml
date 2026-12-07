@@ -1,15 +1,803 @@
-# Ability catalogue — filled in Phase 2.3 from the ability IDs found in the data.
-# category: projectile | aim_ray | map_targeted | self | other
-# kind: smoke | flash | molly | recon | wall | heal | trap | other  (for UI filters)
-# Speeds in cm/s, ranges in cm. Every guessed number keeps `verify: true` until
-# calibrated (docs/ASSUMPTIONS.md A8). Format example (fake values):
+# Ability catalogue: one row per GRID ability id (Phase 2.3).
+# Ability ids, slots and agent names come from a scan of every supplement (856 files):
+# names only, no data values. Agent and ability names are plain text (Riot policy).
 #
-# example-ability-id:
-#   character: ExampleAgent
-#   slot: ABILITY_1
-#   category: projectile
-#   kind: molly
-#   launch_speed: 1500
-#   max_range: 3000
-#   verify: true
-{}
+# Keyed by ability id: each id belongs to one agent. `character` is the agent who casts
+# it in the data; rare off-agent pairs in the scan are roster-label noise (A24).
+# `slot` is informational only: some abilities appear under two slots across patches.
+#
+# category: projectile | aim_ray | map_targeted | self | other   (landing method)
+#   projectile   ballistic arc from launch_speed (+ caster velocity)
+#   aim_ray      along the aim line, up to max_range (walls not modelled yet)
+#   map_targeted placed from a map view: aim says nothing, so no landing point is shown
+#   self / other plotted at the caster (other = steered, curved or unknown)
+# kind: smoke | flash | molly | recon | wall | heal | trap | other  (UI filters)
+#
+# Speeds in cm/s, ranges in cm. EVERY number below is a guess and keeps `verify: true`
+# until Phase 2.4 calibrates it (docs/ASSUMPTIONS.md A8). Ultimates missing here never
+# appear as casts in the supplement.
+
+
+# --- astra ---
+nova-pulse:  # concussion placed through a star
+  character: "astra"
+  slot: ABILITY_1
+  category: map_targeted
+  kind: other
+  verify: true
+nebula-dissipate:  # star turned into a smoke
+  character: "astra"
+  slot: ABILITY_2
+  category: map_targeted
+  kind: smoke
+  verify: true
+gravity-well:  # pull, placed through a star
+  character: "astra"
+  slot: GRENADE
+  category: map_targeted
+  kind: other
+  verify: true
+stars:  # star placement from Astral Form; slot PASSIVE is not in the supplement README
+  character: "astra"
+  slot: PASSIVE
+  category: map_targeted
+  kind: other
+  verify: true
+
+# --- breach ---
+flashpoint:  # flash through a wall; range guessed
+  character: "breach"
+  slot: ABILITY_1
+  category: aim_ray
+  kind: flash
+  max_range: 1000
+  verify: true
+fault-line:  # stun line, charged length; range guessed
+  character: "breach"
+  slot: ABILITY_2
+  category: aim_ray
+  kind: other
+  max_range: 2500
+  verify: true
+aftershock:  # damage burst through a wall
+  character: "breach"
+  slot: GRENADE
+  category: aim_ray
+  kind: molly
+  max_range: 800
+  verify: true
+rolling-thunder:  # wide stun cone
+  character: "breach"
+  slot: ULTIMATE
+  category: aim_ray
+  kind: other
+  max_range: 3000
+  verify: true
+
+# --- brimstone ---
+incendiary:
+  character: "brimstone"
+  slot: ABILITY_1
+  category: projectile
+  kind: molly
+  launch_speed: 1500
+  verify: true
+sky-smoke:
+  character: "brimstone"
+  slot: ABILITY_2
+  category: map_targeted
+  kind: smoke
+  verify: true
+stim-beacon:
+  character: "brimstone"
+  slot: GRENADE
+  category: projectile
+  kind: other
+  launch_speed: 1500
+  verify: true
+orbital-strike:
+  character: "brimstone"
+  slot: ULTIMATE
+  category: map_targeted
+  kind: molly
+  verify: true
+
+# --- chamber ---
+headhunter:  # sidearm
+  character: "chamber"
+  slot: ABILITY_1
+  category: self
+  kind: other
+  verify: true
+rendezvous:  # teleport anchor placed near the caster
+  character: "chamber"
+  slot: ABILITY_2
+  category: other
+  kind: other
+  verify: true
+trademark:  # slow trap placed on the floor
+  character: "chamber"
+  slot: GRENADE
+  category: aim_ray
+  kind: trap
+  max_range: 600
+  verify: true
+tour-de-force:  # sniper
+  character: "chamber"
+  slot: ULTIMATE
+  category: self
+  kind: other
+  verify: true
+
+# --- clove ---
+meddle:  # decay fragment
+  character: "clove"
+  slot: ABILITY_1
+  category: projectile
+  kind: other
+  launch_speed: 1500
+  verify: true
+ruse:
+  character: "clove"
+  slot: ABILITY_2
+  category: map_targeted
+  kind: smoke
+  verify: true
+pick-me-up:
+  character: "clove"
+  slot: GRENADE
+  category: self
+  kind: heal
+  verify: true
+not-dead-yet:
+  character: "clove"
+  slot: ULTIMATE
+  category: self
+  kind: other
+  verify: true
+
+# --- cypher ---
+cyber-cage:  # tossed, activates later
+  character: "cypher"
+  slot: ABILITY_1
+  category: projectile
+  kind: smoke
+  launch_speed: 1200
+  verify: true
+spycam:  # stuck to the surface the aim hits; walls not modelled
+  character: "cypher"
+  slot: ABILITY_2
+  category: aim_ray
+  kind: recon
+  max_range: 1500
+  verify: true
+trapwire:  # wall to wall tripwire
+  character: "cypher"
+  slot: GRENADE
+  category: aim_ray
+  kind: trap
+  max_range: 1000
+  verify: true
+neural-theft:  # cast on a dead enemy
+  character: "cypher"
+  slot: ULTIMATE
+  category: other
+  kind: recon
+  verify: true
+
+# --- deadlock ---
+sonic-sensor:
+  character: "deadlock"
+  slot: ABILITY_1
+  category: aim_ray
+  kind: trap
+  max_range: 600
+  verify: true
+gravnet:  # also seen in slot GRENADE (slot labels changed between patches)
+  character: "deadlock"
+  slot: ABILITY_2
+  category: projectile
+  kind: other
+  launch_speed: 1500
+  verify: true
+barrier-mesh:  # also seen in slot ABILITY_2
+  character: "deadlock"
+  slot: GRENADE
+  category: projectile
+  kind: wall
+  launch_speed: 1200
+  verify: true
+annihilation:
+  character: "deadlock"
+  slot: ULTIMATE
+  category: aim_ray
+  kind: other
+  max_range: 3000
+  verify: true
+
+# --- fade ---
+seize:  # tether orb, can be dropped early
+  character: "fade"
+  slot: ABILITY_1
+  category: projectile
+  kind: other
+  launch_speed: 1500
+  verify: true
+haunt:  # can be dropped early
+  character: "fade"
+  slot: ABILITY_2
+  category: projectile
+  kind: recon
+  launch_speed: 1500
+  verify: true
+prowler:  # steered creature
+  character: "fade"
+  slot: GRENADE
+  category: other
+  kind: recon
+  verify: true
+nightfall:
+  character: "fade"
+  slot: ULTIMATE
+  category: aim_ray
+  kind: recon
+  max_range: 4000
+  verify: true
+
+# --- gekko ---
+wingman:  # steered creature
+  character: "gekko"
+  slot: ABILITY_1
+  category: other
+  kind: other
+  verify: true
+dizzy:
+  character: "gekko"
+  slot: ABILITY_2
+  category: projectile
+  kind: flash
+  launch_speed: 1500
+  verify: true
+mosh-pit:
+  character: "gekko"
+  slot: GRENADE
+  category: projectile
+  kind: molly
+  launch_speed: 1500
+  verify: true
+thrash:  # steered creature
+  character: "gekko"
+  slot: ULTIMATE
+  category: other
+  kind: other
+  verify: true
+
+# --- harbor ---
+cove:  # moved to the signature slot (ABILITY_2) in patch 11.10
+  character: "harbor"
+  slot: ABILITY_1
+  category: projectile
+  kind: smoke
+  launch_speed: 1500
+  verify: true
+high-tide:  # steered wall; moved to ABILITY_1 in patch 11.10
+  character: "harbor"
+  slot: ABILITY_2
+  category: other
+  kind: wall
+  verify: true
+cascade:  # removed in patch 11.10 (replaced by storm-surge); kept for older series
+  character: "harbor"
+  slot: GRENADE
+  category: aim_ray
+  kind: wall
+  max_range: 2500
+  verify: true
+storm-surge:  # thrown whirlpool that nearsights and slows; replaced cascade in patch 11.10
+  character: "harbor"
+  slot: GRENADE
+  category: projectile
+  kind: flash
+  launch_speed: 1500
+  verify: true
+reckoning:
+  character: "harbor"
+  slot: ULTIMATE
+  category: aim_ray
+  kind: other
+  max_range: 3000
+  verify: true
+
+# --- iso ---
+undercut:  # vulnerable bolt
+  character: "iso"
+  slot: ABILITY_1
+  category: aim_ray
+  kind: other
+  max_range: 2000
+  verify: true
+double-tap:
+  character: "iso"
+  slot: ABILITY_2
+  category: self
+  kind: other
+  verify: true
+contingency:  # moving wall
+  character: "iso"
+  slot: GRENADE
+  category: aim_ray
+  kind: wall
+  max_range: 1500
+  verify: true
+kill-contract:
+  character: "iso"
+  slot: ULTIMATE
+  category: aim_ray
+  kind: other
+  max_range: 3000
+  verify: true
+
+# --- jett ---
+updraft:
+  character: "jett"
+  slot: ABILITY_1
+  category: self
+  kind: other
+  verify: true
+tailwind:
+  character: "jett"
+  slot: ABILITY_2
+  category: self
+  kind: other
+  verify: true
+cloudburst:  # curves while the button is held; arc only approximate
+  character: "jett"
+  slot: GRENADE
+  category: projectile
+  kind: smoke
+  launch_speed: 1500
+  verify: true
+
+# --- kay/o ---
+flash-drive:
+  character: "kay/o"
+  slot: ABILITY_1
+  category: projectile
+  kind: flash
+  launch_speed: 1500
+  verify: true
+zero-point:
+  character: "kay/o"
+  slot: ABILITY_2
+  category: projectile
+  kind: recon
+  launch_speed: 1500
+  verify: true
+frag-ment:
+  character: "kay/o"
+  slot: GRENADE
+  category: projectile
+  kind: molly
+  launch_speed: 1500
+  verify: true
+null-cmd:
+  character: "kay/o"
+  slot: ULTIMATE
+  category: self
+  kind: other
+  verify: true
+
+# --- killjoy ---
+alarmbot:
+  character: "killjoy"
+  slot: ABILITY_1
+  category: aim_ray
+  kind: trap
+  max_range: 600
+  verify: true
+turret:
+  character: "killjoy"
+  slot: ABILITY_2
+  category: aim_ray
+  kind: other
+  max_range: 600
+  verify: true
+nanoswarm:
+  character: "killjoy"
+  slot: GRENADE
+  category: projectile
+  kind: molly
+  launch_speed: 1500
+  verify: true
+lockdown:
+  character: "killjoy"
+  slot: ULTIMATE
+  category: aim_ray
+  kind: other
+  max_range: 600
+  verify: true
+
+# --- miks ---
+harmonize:  # combat stim on Miks and a targeted ally (no landing point)
+  character: "miks"
+  slot: ABILITY_1
+  category: self
+  kind: other
+  verify: true
+waveform:  # smokes placed from a map targeter
+  character: "miks"
+  slot: ABILITY_2
+  category: map_targeted
+  kind: smoke
+  verify: true
+m-pulse:  # thrown device: concuss enemies or heal allies (mode not in the data)
+  character: "miks"
+  slot: GRENADE
+  category: projectile
+  kind: other
+  launch_speed: 1500
+  verify: true
+bassquake:  # forward blast: knockback, deafen, slow
+  character: "miks"
+  slot: ULTIMATE
+  category: aim_ray
+  kind: other
+  max_range: 2000
+  verify: true
+
+# --- neon ---
+relay-bolt:  # bounces once, then concusses
+  character: "neon"
+  slot: ABILITY_1
+  category: projectile
+  kind: other
+  launch_speed: 1500
+  verify: true
+high-gear:
+  character: "neon"
+  slot: ABILITY_2
+  category: self
+  kind: other
+  verify: true
+fast-lane:
+  character: "neon"
+  slot: GRENADE
+  category: aim_ray
+  kind: wall
+  max_range: 3000
+  verify: true
+
+# --- omen ---
+paranoia:  # travels straight through walls
+  character: "omen"
+  slot: ABILITY_1
+  category: aim_ray
+  kind: flash
+  max_range: 2000
+  verify: true
+dark-cover:
+  character: "omen"
+  slot: ABILITY_2
+  category: map_targeted
+  kind: smoke
+  verify: true
+shrouded-step:  # short teleport
+  character: "omen"
+  slot: GRENADE
+  category: map_targeted
+  kind: other
+  verify: true
+from-the-shadows:  # teleport anywhere on the map
+  character: "omen"
+  slot: ULTIMATE
+  category: map_targeted
+  kind: other
+  verify: true
+
+# --- phoenix ---
+hot-hands:
+  character: "phoenix"
+  slot: ABILITY_1
+  category: projectile
+  kind: molly
+  launch_speed: 1500
+  verify: true
+curveball:  # curves left/right; short, so plotted at the caster
+  character: "phoenix"
+  slot: ABILITY_2
+  category: other
+  kind: flash
+  verify: true
+blaze:  # steered wall
+  character: "phoenix"
+  slot: GRENADE
+  category: other
+  kind: wall
+  verify: true
+
+# --- raze ---
+blast-pack:  # satchel, also used for movement
+  character: "raze"
+  slot: ABILITY_1
+  category: projectile
+  kind: other
+  launch_speed: 1500
+  verify: true
+paint-shells:
+  character: "raze"
+  slot: ABILITY_2
+  category: projectile
+  kind: molly
+  launch_speed: 1500
+  verify: true
+boom-bot:
+  character: "raze"
+  slot: GRENADE
+  category: aim_ray
+  kind: other
+  max_range: 1500
+  verify: true
+showstopper:
+  character: "raze"
+  slot: ULTIMATE
+  category: self
+  kind: other
+  verify: true
+
+# --- reyna ---
+devour:
+  character: "reyna"
+  slot: ABILITY_1
+  category: self
+  kind: heal
+  verify: true
+leer:
+  character: "reyna"
+  slot: GRENADE
+  category: aim_ray
+  kind: flash
+  max_range: 1000
+  verify: true
+
+# --- sage ---
+slow-orb:
+  character: "sage"
+  slot: ABILITY_1
+  category: projectile
+  kind: other
+  launch_speed: 1500
+  verify: true
+healing-orb:  # self or ally
+  character: "sage"
+  slot: ABILITY_2
+  category: self
+  kind: heal
+  verify: true
+barrier-orb:
+  character: "sage"
+  slot: GRENADE
+  category: aim_ray
+  kind: wall
+  max_range: 800
+  verify: true
+resurrection:
+  character: "sage"
+  slot: ULTIMATE
+  category: other
+  kind: heal
+  verify: true
+
+# --- skye ---
+trailblazer:  # steered creature
+  character: "skye"
+  slot: ABILITY_1
+  category: other
+  kind: recon
+  verify: true
+guiding-light:  # steered flash
+  character: "skye"
+  slot: ABILITY_2
+  category: other
+  kind: flash
+  verify: true
+regrowth:
+  character: "skye"
+  slot: GRENADE
+  category: self
+  kind: heal
+  verify: true
+seekers:
+  character: "skye"
+  slot: ULTIMATE
+  category: other
+  kind: recon
+  verify: true
+
+# --- sova ---
+shock-bolt:  # charged bow shot with bounces; speed guessed
+  character: "sova"
+  slot: ABILITY_1
+  category: projectile
+  kind: molly
+  launch_speed: 2500
+  verify: true
+recon-bolt:  # charged bow shot with bounces; speed guessed
+  character: "sova"
+  slot: ABILITY_2
+  category: projectile
+  kind: recon
+  launch_speed: 2500
+  verify: true
+owl-drone:  # steered drone
+  character: "sova"
+  slot: GRENADE
+  category: other
+  kind: recon
+  verify: true
+"hunter's-fury":
+  character: "sova"
+  slot: ULTIMATE
+  category: aim_ray
+  kind: other
+  max_range: 5000
+  verify: true
+
+# --- tejo ---
+special-delivery:  # sticky concussion grenade
+  character: "tejo"
+  slot: ABILITY_1
+  category: projectile
+  kind: other
+  launch_speed: 1500
+  verify: true
+guided-salvo:  # missiles aimed on a map view
+  character: "tejo"
+  slot: ABILITY_2
+  category: map_targeted
+  kind: other
+  verify: true
+stealth-drone:  # steered drone
+  character: "tejo"
+  slot: GRENADE
+  category: other
+  kind: recon
+  verify: true
+armageddon:  # map-targeted strike
+  character: "tejo"
+  slot: ULTIMATE
+  category: map_targeted
+  kind: other
+  verify: true
+
+# --- veto ---
+chokehold:  # destructible trap that holds enemies; placement path unknown, so plotted at the caster
+  character: "veto"
+  slot: ABILITY_1
+  category: other
+  kind: trap
+  verify: true
+interceptor:  # device that shuts down enemy utility
+  character: "veto"
+  slot: ABILITY_2
+  category: other
+  kind: other
+  verify: true
+crosscut:  # teleport orb placed on the ground
+  character: "veto"
+  slot: GRENADE
+  category: self
+  kind: other
+  verify: true
+
+# --- viper ---
+poison-cloud:
+  character: "viper"
+  slot: ABILITY_1
+  category: projectile
+  kind: smoke
+  launch_speed: 1500
+  verify: true
+toxic-screen:  # long gas wall along the aim line
+  character: "viper"
+  slot: ABILITY_2
+  category: aim_ray
+  kind: wall
+  max_range: 5000
+  verify: true
+snake-bite:
+  character: "viper"
+  slot: GRENADE
+  category: projectile
+  kind: molly
+  launch_speed: 1500
+  verify: true
+"viper's-pit":  # cloud centred on the caster
+  character: "viper"
+  slot: ULTIMATE
+  category: self
+  kind: smoke
+  verify: true
+
+# --- vyse ---
+shear:  # trap wall placed on the floor
+  character: "vyse"
+  slot: ABILITY_1
+  category: aim_ray
+  kind: wall
+  max_range: 600
+  verify: true
+arc-rose:  # placed on a surface
+  character: "vyse"
+  slot: ABILITY_2
+  category: aim_ray
+  kind: flash
+  max_range: 1000
+  verify: true
+razorvine:  # thrown slowing/damage field
+  character: "vyse"
+  slot: GRENADE
+  category: projectile
+  kind: trap
+  launch_speed: 1500
+  verify: true
+steel-garden:
+  character: "vyse"
+  slot: ULTIMATE
+  category: self
+  kind: other
+  verify: true
+
+# --- waylay ---
+light-speed:  # dash
+  character: "waylay"
+  slot: ABILITY_1
+  category: self
+  kind: other
+  verify: true
+refract:  # return to a beacon
+  character: "waylay"
+  slot: ABILITY_2
+  category: self
+  kind: other
+  verify: true
+saturate:  # hinder burst
+  character: "waylay"
+  slot: GRENADE
+  category: projectile
+  kind: other
+  launch_speed: 1500
+  verify: true
+convergent-paths:
+  character: "waylay"
+  slot: ULTIMATE
+  category: aim_ray
+  kind: other
+  max_range: 3000
+  verify: true
+
+# --- yoru ---
+blindside:  # bounces off a wall first; plotted along the aim line
+  character: "yoru"
+  slot: ABILITY_1
+  category: aim_ray
+  kind: flash
+  max_range: 1500
+  verify: true
+gatecrash:  # teleport tether
+  character: "yoru"
+  slot: ABILITY_2
+  category: other
+  kind: other
+  verify: true
+fakeout:  # decoy
+  character: "yoru"
+  slot: GRENADE
+  category: other
+  kind: other
+  verify: true
+dimensional-drift:
+  character: "yoru"
+  slot: ULTIMATE
+  category: self
+  kind: other
+  verify: true

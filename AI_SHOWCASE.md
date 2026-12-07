@@ -90,3 +90,15 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** — (fill in)
 - **Time saved (estimate):** —
 - **Screenshot:** `docs/showcase/2026-12-07-casts.png`
+
+### 2026-12-07 · Phase 2.3 (ability catalogue) · agent: Claude Code (Opus 5.5) · IDE: terminal — edit if run from the Air terminal
+- **Goal:** one catalogue row per ability in the data: landing method, utility kind and first physics guesses.
+- **What the agent did:**
+  - Scanned all 856 supplements (names and counts only, in ~1 min). Found that (agent, ability, slot) is **not** a stable key: slots change across patches and rare agent labels are roster noise (A24). Keyed the catalogue by ability id.
+  - `abilities.yaml`: 111 abilities, generated from one reviewed table; every number marked `verify: true` until Phase 2.4.
+  - Loader hardening: duplicate YAML keys are now an error (plain `safe_load` silently keeps the last one). Added `missing_abilities()`. A coverage check caught one ability the first draft left out (`storm-surge`). Final coverage is 111/111.
+  - `tests/test_catalogue.py`: 8 tests (shipped-catalogue rules, duplicate keys). Tests 172 → 180.
+- **IDE features that helped:** —
+- **Human correction:** asked the agent to make sure every row is valid. The agent then checked the newest agents (Miks, Veto) and the Harbor 11.10 rework against published ability descriptions and fixed 11 rows. The rework also explained the slot changes seen in the data (A24)
+- **Time saved (estimate):** —
+- **Screenshot:** `docs/showcase/2026-12-07-catalogue.png`

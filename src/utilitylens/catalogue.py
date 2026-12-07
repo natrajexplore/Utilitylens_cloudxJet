@@ -8,6 +8,7 @@ errors, not silent defaults.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -96,6 +97,28 @@ def parse_catalogue(raw: Any) -> dict[str, Ability]:
     return out
 
 
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """SafeLoader that rejects duplicate keys (plain safe_load keeps the last one silently)."""
+
+
+def _no_duplicates(loader: yaml.SafeLoader, node: yaml.MappingNode, deep: bool = False) -> dict:
+    seen: set[Any] = set()
+    for key_node, _ in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in seen:
+            raise CatalogueError(f"duplicate key {key!r} (line {key_node.start_mark.line + 1})")
+        seen.add(key)
+    return loader.construct_mapping(node, deep=deep)
+
+
+_UniqueKeyLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _no_duplicates)
+
+
 def load_catalogue(path: Path = CATALOGUE_PATH) -> dict[str, Ability]:
     with path.open(encoding="utf-8") as f:
-        return parse_catalogue(yaml.safe_load(f))
+        return parse_catalogue(yaml.load(f, Loader=_UniqueKeyLoader))  # a SafeLoader subclass: no object tags
+
+
+def missing_abilities(catalogue: dict[str, Ability], ability_ids: Iterable[str | None]) -> set[str]:
+    """Ability ids seen in the data that have no catalogue row (casts fall back to 'other')."""
+    return {a for a in ability_ids if a and a not in catalogue}
