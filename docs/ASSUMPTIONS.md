@@ -4,18 +4,26 @@ Every `# VERIFY:` in code gets a row here. Update the Status after probing real 
 with `make probe SERIES=<id>` (or `/probe-data`). Never paste real data values here;
 describe shapes and field paths only.
 
+**Probe run 2026-12-07** on three series: one VCT Americas 2025 (low-rate), one
+VALORANT Masters 2025, one Game Changers 2026. Also `2890336` (the README's two-session
+file) for session splitting, and `probe_schema.py --csv` for the index tables.
+The corpus holds 857 VALORANT series: 2025 = VCT + GC, 2026 = Game Changers only.
+
 | # | Assumption | Where | Status | Finding |
 |---|---|---|---|---|
-| A1 | Player positions live at `seriesState.games[].teams[].players[].position {x,y}` | feed.py | open | |
-| A2 | `player-killed-player` events carry the weapon somewhere in actor/target state or the event | feed.py | open | |
-| A3 | Round number and per-team side can be read from `game-started-round` + state | feed.py | open | |
-| A4 | Session boundaries are marked by a `grid-started-feed` event type | gridio.py | open | |
-| A5 | Rolled-back game IDs come from `series-!started-game` events (target.id) | gridio.py | open | |
-| A6 | Operator purchases/holds are visible via inventory/loadout in player state | operator.py | open | |
-| A7 | Spike plant site is visible on plant events or state | feed.py | open | |
-| A8 | Launch speeds / max ranges per ability (initial guesses, to calibrate) | abilities.yaml | open | |
-| A9 | Map bounds at `seriesState.games[].map.bounds` | silhouette.py | open | |
-| A10 | `val/series.csv` has columns `series_id`, `event`, `scheduled_start` (ISO-8601, date first) | index.py | open | |
-| A11 | `meta/games.csv` has `series_id`, `team1_id`, `team2_id`, `session_valid` (+ `title`) | index.py | open | |
-| A12 | `meta/teams.csv` has `team_id`, `name`, `other_names` (separator `\|`), `title` | index.py | open | |
-| A13 | 5 s token buckets, 0:20 tell cutoff and Jaccard threshold 0.6 give interpretable setups (n ≥ 3) | setups.py | open | tune on held-out series (Phase 3.2) |
+| A1 | Player positions live at `seriesState.games[].teams[].players[].position {x,y}` | feed.py | **verified** | Exact path. 2D only (`x`,`y`), no `z`. Also on event actors/targets at `actor.state.game.position` |
+| A2 | `player-killed-player` events carry the weapon somewhere in actor/target state or the event | feed.py | **verified (indirect)** | No explicit weapon field. The weapon is the key that increments in `actor.stateDelta.round.weaponKills.<weapon>`. Opening kill: `actor.stateDelta.round.firstKill` |
+| A3 | Round number and per-team side can be read from `game-started-round` + state | feed.py | **verified** | Rounds are segments: `seriesState.games[].segments[]` with `type`, `sequenceNumber`, `teams[].side`, `teams[].won`, `teams[].winType`. `game-started-round` actor = the game. Freeze time: `round-started-freezetime` / `round-ended-freezetime` events |
+| A4 | Session boundaries are marked by a `grid-started-feed` event type | gridio.py | **verified** | One per session. `2890336` splits into sessions 0 and 1 as the README describes. `grid-ended-feed` closes each session |
+| A5 | Rolled-back game IDs come from `series-!started-game` events (target.id) | gridio.py | **verified (docs)** | Starter README confirms the event and that it targets the game ID. Not present in the three probed series (rare by design) |
+| A6 | Operator purchases/holds are visible via inventory/loadout in player state | operator.py | **verified** | `state.game.inventory.items[]` with `name`, `equipped`, `stashed`, `quantity`; also `loadoutValue` |
+| A7 | Spike plant site is visible on plant events or state | feed.py | **wrong** | `player-completed-plantBomb` targets an objective (`target.state.type`, `completionCount`) with no site field. **Infer the site from the planter's position** (`actor.state.game.position`) against coach zones / site clusters, and label it inferred |
+| A8 | Launch speeds / max ranges per ability (initial guesses, to calibrate) | abilities.yaml | open | Calibrate in Phase 2.4 against `player-damaged-player` (damage sources: `state.round.damageDealtSources[].source.name`) |
+| A9 | Map bounds at `seriesState.games[].map.bounds` | silhouette.py | **verified** | `games[].map.bounds.{min,max}.{x,y}`, plus `map.id`, `map.name` |
+| A10 | `val/series.csv` has columns `series_id`, `event`, `scheduled_start` (ISO-8601, date first) | index.py | **verified** | Columns: `series_id, event, stage, scheduled_start, teams, file, ability_supplement`. `scheduled_start` shape `YYYY-MM-DDTHH:MM:SSZ` |
+| A11 | `meta/games.csv` has `series_id`, `team1_id`, `team2_id`, `session_valid` (+ `title`) | index.py | **verified** | All present, plus `game_id, map, patch, winner_team_id, team{1,2}_side, session`. `session_valid` vocabulary is `True`/`False`. File mixes titles (`val`, `lol`), so the title filter is needed |
+| A12 | `meta/teams.csv` has `team_id`, `name`, `other_names` (separator `\|`), `title` | index.py | **corrected** | Columns verified. Separator is `"; "`, not `\|` (fixed in code). Most teams have no other names |
+| A13 | 5 s token buckets, 0:20 tell cutoff and Jaccard threshold 0.6 give interpretable setups (n ≥ 3) | setups.py | open | Tune on held-out series (Phase 3.2) |
+| A14 | `includesFullState: true` ⇒ the event carries a complete `seriesState` | gridio.py | **wrong** | Feed start/end events are full-flagged but carry **no** `seriesState`. They used to overwrite the last real snapshot. `last_full_state()` and the probe now skip them (regression test added) |
+| A15 | Low-rate series are VCT Americas 2025 | index.py | **verified** | Supplement README: VCT Americas 2025 (Kickoff, Stage 1, Stage 2) sample at 1 Hz, and their quality window widens to 1200 ms. No per-record flag exists, so the event heuristic matches exactly the 106 Americas series |
+| A16 | Supplement fields match `landing.py` | landing.py | **verified** | `interpolated`/`frame_before`/`frame_after` each with `position`, `view`, `velocity` (x,y,z); `offset_ms` on frames; `quality`; `in_grid`; `grid_event_id`; `ability`; `slot`; `charges_consumed`. Velocity components may be int or float. The landing code casts to float |

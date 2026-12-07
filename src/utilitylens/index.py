@@ -13,13 +13,13 @@ from pathlib import Path
 from .config import data_dir
 
 # --- column names -------------------------------------------------------------------
-# VERIFY: A10 — val/series.csv columns
+# verified A10 — val/series.csv columns
 SERIES_ID, SERIES_EVENT, SERIES_START = "series_id", "event", "scheduled_start"
-# VERIFY: A11 — meta/games.csv columns
+# verified A11 — meta/games.csv columns
 GAME_SERIES, GAME_TEAM1, GAME_TEAM2, GAME_VALID = "series_id", "team1_id", "team2_id", "session_valid"
-# VERIFY: A12 — meta/teams.csv columns and the separator inside other_names
+# verified A12 — meta/teams.csv columns; other_names is "; "-separated
 TEAM_ID, TEAM_NAME, TEAM_OTHER_NAMES, TITLE = "team_id", "name", "other_names", "title"
-OTHER_NAMES_SEP = "|"
+OTHER_NAMES_SEP = ";"
 
 LOW_RATE_EVENT_HINT = "VCT Americas"  # 2025 Kickoff/Stage 1/Stage 2 sample at ~1 Hz
 FALSE_VALUES = {"false", "0", "no", "f"}

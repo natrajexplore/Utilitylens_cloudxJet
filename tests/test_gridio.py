@@ -29,3 +29,21 @@ def test_iter_events_carries_metadata(fake_feed):
 
 def test_last_full_state_per_session(fake_feed):
     assert last_full_state(fake_feed) == {1: {"games": [{"id": "g-2"}]}}
+
+
+def test_last_full_state_ignores_full_flag_without_state(tmp_path):
+    # Real feeds end with a full-flagged grid-ended-feed that carries NO seriesState
+    # (ASSUMPTIONS A14); it must not wipe the last real snapshot.
+    from conftest import write_zst_jsonl
+
+    envs = [
+        {"id": "e1", "sequenceNumber": 1, "events": [
+            {"id": "y1", "type": "grid-started-feed", "includesFullState": True}]},
+        {"id": "e2", "sequenceNumber": 2, "events": [
+            {"id": "y2", "type": "team-won-round", "includesFullState": True,
+             "seriesState": {"games": [{"id": "g-9"}]}}]},
+        {"id": "e3", "sequenceNumber": 3, "events": [
+            {"id": "y3", "type": "grid-ended-feed", "includesFullState": True}]},
+    ]
+    feed = write_zst_jsonl(tmp_path / "events_s-x_grid.jsonl.zst", envs)
+    assert last_full_state(feed) == {0: {"games": [{"id": "g-9"}]}}

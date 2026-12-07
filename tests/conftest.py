@@ -36,7 +36,7 @@ def fake_data_root(tmp_path: Path) -> Path:
         ["900004", "Fake Masters", "2026-06-01T12:00:00Z"],
     ])
     write_csv(root / "meta" / "teams.csv", ["team_id", "name", "other_names", "title"], [
-        ["t-10", "Sky Owls", "OWL|Sky Owls GC", "val"],
+        ["t-10", "Sky Owls", "OWL; Sky Owls GC", "val"],
         ["t-20", "Owlbear Esports", "", "val"],
         ["t-30", "River Foxes", "RFX", "val"],
         ["t-40", "Sky Owls", "", "lol"],

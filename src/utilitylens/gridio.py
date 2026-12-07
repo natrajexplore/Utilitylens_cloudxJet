@@ -12,8 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TextIO
 
-SESSION_START_TYPE = "grid-started-feed"  # VERIFY: A4 in docs/ASSUMPTIONS.md
-ROLLBACK_GAME_TYPE = "series-!started-game"  # VERIFY: A5
+SESSION_START_TYPE = "grid-started-feed"  # verified A4 (docs/ASSUMPTIONS.md)
+ROLLBACK_GAME_TYPE = "series-!started-game"  # verified A5 (starter README)
 
 
 def open_zst_text(path: str | Path) -> TextIO:
@@ -105,7 +105,7 @@ def rolled_back_game_ids(envelopes: Iterable[dict[str, Any]]) -> dict[int, set[s
     for session, env in iter_sessions(envelopes):
         for e in env.get("events", []):
             if e.get("type") == ROLLBACK_GAME_TYPE:
-                gid = (e.get("target") or {}).get("id")  # VERIFY: A5
+                gid = (e.get("target") or {}).get("id")  # target = the game (A5)
                 if gid is not None:
                     out.setdefault(session, set()).add(str(gid))
     return out
@@ -125,9 +125,15 @@ def iter_events(path: str | Path) -> Iterator[EventRef]:
 
 
 def last_full_state(path: str | Path) -> dict[int, dict[str, Any]]:
-    """Per session, the seriesState of the last event with includesFullState=true."""
+    """Per session, the seriesState of the last event with includesFullState=true.
+
+    Verified (docs/ASSUMPTIONS.md A14): some full-flagged events carry no seriesState at
+    all (e.g. grid-started-feed / grid-ended-feed). They must not overwrite the last real
+    snapshot, so only events that actually carry a seriesState count.
+    """
     out: dict[int, dict[str, Any]] = {}
     for ref in iter_events(path):
-        if ref.event.get("includesFullState"):
-            out[ref.session] = ref.event.get("seriesState") or {}
+        ss = ref.event.get("seriesState")
+        if ref.event.get("includesFullState") and ss:
+            out[ref.session] = ss
     return out

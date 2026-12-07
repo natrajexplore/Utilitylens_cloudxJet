@@ -37,12 +37,12 @@ given to Junie so the AI showcase shows both agents.
 - [x] CI: guard (full history) → lint → tests → pip-audit, `contents: read`.
 
 ## Phase 1 — Learn the data safely (Dec 8–10)
-- [ ] **1.1 Probe.** Prompt:
+- [x] **1.1 Probe.** *(done Dec 7: 3 series + CSV headers; A1–A6, A9–A12, A14–A16 resolved, A7 plant site must be inferred; found + fixed the full-state bug A14)* Prompt:
   > Run `/probe-data` on 3 VALORANT series: one VCT Americas 2025 (low-rate), one 2026
   > Masters, one Game Changers. Resolve as many rows of docs/ASSUMPTIONS.md as you can
   > (field paths only, no values). Propose the exact JSON paths for rounds, kills,
   > weapons, positions, plant site, inventory. Don't write ingest code yet.
-- [x] **1.2 Index.** *(done Dec 6 with synthetic-CSV tests; column names are `# VERIFY:` A10–A12 until 1.1 runs)* Prompt:
+- [x] **1.2 Index.** *(done Dec 6; column names verified Dec 7, separator corrected)* Prompt:
   > Extend `utilitylens/index.py`: load val/series.csv and meta/{teams,games,rosters,
   > players,tournaments}.csv; functions `find_team(name_or_id)`, `series_for_team(team_id,
   > since=None, events=None)`, `is_low_rate(series_id)`. Follow teams by ID. Synthetic-CSV

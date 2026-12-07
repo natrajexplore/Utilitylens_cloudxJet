@@ -5,6 +5,7 @@ Prints key paths and value TYPES only — never values — so the output is safe
 with an agent or paste into docs/ASSUMPTIONS.md.
 
   python scripts/probe_schema.py <series_id> [--max-paths 80] [--types player-killed-player,...]
+  python scripts/probe_schema.py --csv      # column names + row counts of the index CSVs
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from utilitylens.config import val_feed_path, val_supplement_path
+from utilitylens.config import data_dir, val_feed_path, val_supplement_path
 from utilitylens.gridio import iter_sessions, read_jsonl_zst
 
 DEFAULT_TYPES = [
@@ -53,7 +54,32 @@ def show(title: str, paths: set[str], limit: int) -> None:
         print(f"  … {len(paths) - limit} more")
 
 
+CSV_TABLES = ["val/series.csv", "meta/teams.csv", "meta/games.csv", "meta/rosters.csv",
+              "meta/players.csv", "meta/tournaments.csv", "meta/characters.csv"]
+
+
+def probe_csv() -> int:
+    """Header names and row counts only. Never prints a cell value."""
+    import csv
+
+    root = data_dir()
+    for rel in CSV_TABLES:
+        p = root / rel
+        if not p.is_file():
+            print(f"\n## {rel}: not present")
+            continue
+        with p.open(newline="", encoding="utf-8") as f:
+            reader = csv.reader(f)
+            header = next(reader, [])
+            n = sum(1 for _ in reader)
+        print(f"\n## {rel}: {n} rows")
+        print("  columns: " + ", ".join(header))
+    return 0
+
+
 def main() -> int:
+    if "--csv" in sys.argv[1:]:
+        return probe_csv()
     ap = argparse.ArgumentParser()
     ap.add_argument("series_id")
     ap.add_argument("--max-paths", type=int, default=80)
@@ -82,7 +108,7 @@ def main() -> int:
             type_counts[t] += 1
             if t in wanted and t not in first_by_type:
                 first_by_type[t] = {k: v for k, v in e.items() if k not in ("seriesState",)}
-            if e.get("includesFullState"):
+            if e.get("includesFullState") and e.get("seriesState"):
                 last_full = e.get("seriesState")
     print(f"# Probe series {args.series_id}: {n_env} envelopes, sessions={sorted(sessions)}")
     show("Envelope keys", envelope_paths, args.max_paths)

@@ -54,3 +54,15 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** — (fill in: what you changed after reviewing the diff)
 - **Time saved (estimate):** —
 - **Screenshot:** `docs/showcase/2026-12-06-security.png`
+
+### 2026-12-07 · Phase 1.1 (probe) · agent: Claude Code (Opus 5.5) · IDE: terminal — edit if run from the Air terminal
+- **Goal:** learn the GRID schema without leaking data; resolve docs/ASSUMPTIONS.md.
+- **What the agent did:**
+  - Sparse-cloned the starter data next to the repo; added a header-only `probe_schema.py --csv` mode and probed value *shapes* (digits→9, letters→a), never values.
+  - Probed 3 series (low-rate VCT Americas 2025, Masters 2025, GC 2026) + the two-session file: resolved 12 assumptions, including the weapon (only in a `weaponKills` delta key) and the plant site (A7: not in the data, so it must be inferred from position).
+  - **Found a real bug:** feeds end with a full-flagged event that has no `seriesState`, which silently wiped the last snapshot in `last_full_state()` and the probe. Fixed both, regression test added.
+  - Corrected the `other_names` separator guess (`|` → `"; "`). Tests 129 → 130.
+- **IDE features that helped:** —
+- **Human correction:** — (fill in)
+- **Time saved (estimate):** —
+- **Screenshot:** `docs/showcase/2026-12-07-probe.png`
