@@ -124,3 +124,33 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** — (fill in)
 - **Time saved (estimate):** —
 - **Screenshot:** `docs/showcase/2026-12-07-ingest-datagrip.png`
+
+### 2026-12-07 · Phase 3.1–3.5 (analytics) · agent: Claude Code (Opus 5.5) · IDE: terminal — edit if run from the Air terminal
+- **Goal:** turn the cache into maps, setups, Operator habits, changes and counter cards.
+- **What the agent did:**
+  - Added `silhouette`, `sites`, `operator_profile`, `drift`, `counters`, `labels`, `store` and `scout`, plus `plants` and `loadouts` tables (older caches rebuild themselves).
+  - The planned clustering settings found **no** setups on real rounds. `scripts/tune_setups.py` compared settings with a split-half check, and the limits are written down in METHODOLOGY.
+- **IDE features that helped:** —
+- **Human correction:** — (fill in)
+- **Time saved (estimate):** —
+- **Screenshot:** `docs/showcase/2026-12-07-setups.png`
+
+### 2026-12-07 · Phase 4.1–4.4 (API + web app) · agent: Claude Code (Opus 5.5) · IDE: terminal — edit if run from the Air terminal
+- **Goal:** the full coach workflow in the browser, ending in a printable dossier.
+- **What the agent did:**
+  - FastAPI routes (loopback only, validated input, read-only cache) and a Vite + TypeScript + Canvas UI with a zone editor.
+  - Looked at the rendered screens, not only the tests. That caught halos fogging the map, a speckled outline, and cue counts that were true of one grid cell but labelled as a whole area.
+- **IDE features that helped:** —
+- **Human correction:** — (fill in)
+- **Time saved (estimate):** —
+- **Screenshot:** `docs/showcase/2026-12-07-atlas.png`
+
+### 2026-12-07 · Phase 5 (hardening) · agent: Claude Code (Opus 5.5) · IDE: terminal — edit if run from the Air terminal
+- **Goal:** prove it runs from scratch and fails gracefully.
+- **What the agent did:**
+  - Clean-folder install following the README, with timings. `make` was missing on Windows, so the README now lists plain commands.
+  - Edge-case tests (invalid sessions, 1 Hz series, no supplement, unknown team) and a real Game Changers team run end to end. Rounds without ability data no longer form a fake setup. Tests 212 → 276.
+- **IDE features that helped:** —
+- **Human correction:** — (fill in)
+- **Time saved (estimate):** —
+- **Screenshot:** `docs/showcase/2026-12-07-dossier.png`

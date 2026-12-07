@@ -77,32 +77,34 @@ given to Junie so the AI showcase shows both agents.
 - [ ] Open the DuckDB in **DataGrip**, sanity-check counts, take screenshots.
 
 ## Phase 3 — Analytics (Dec 15–21)
-- [ ] **3.1 Silhouette.** density raster per map from pos_samples (log-scaled, blurred,
+- [x] **3.1 Silhouette.** density raster per map from pos_samples (log-scaled, blurred,
       thresholded) → PNG served by the API. Test on synthetic points.
-- [ ] **3.2 Setups + tells.** *(core done Dec 6: `setups.py` + `stats.py`, 20 synthetic tests; remaining: feed it real rounds + tune threshold A13)* Implement per ARCHITECTURE.md; expose `setups(team, map,
+- [x] **3.2 Setups + tells.** *(core done Dec 6: `setups.py` + `stats.py`, 20 synthetic tests; real rounds + tuning done Dec 7)* Implement per ARCHITECTURE.md; expose `setups(team, map,
       side)` returning setups with n, win %, timing band, best tells (Wilson interval).
       Tune the clustering threshold; write the tuning note into METHODOLOGY.md.
-- [ ] **3.3 Operator profiler.** OP rounds, opening duels (first kill of round),
+- [x] **3.3 Operator profiler.** OP rounds, opening duels (first kill of round),
       hold-spot clusters (DBSCAN on killer positions), angle lines, side split.
-- [ ] **3.4 What changed.** recent N series vs baseline; patch boundary from games.csv.
-- [ ] **3.5 Counter cards.** deterministic templates from setup/OP stats.
+- [x] **3.4 What changed.** recent N series vs baseline; patch boundary from games.csv.
+- [x] **3.5 Counter cards.** deterministic templates from setup/OP stats.
 - [ ] **3.6 [Junie]** property-style tests for setups and drift edge cases (n<3, empty).
 
 ## Phase 4 — API + UI (Dec 21–29)
-- [ ] **4.1 FastAPI** endpoints: /teams, /maps, /atlas, /setups, /operator, /drift,
+- [x] **4.1 FastAPI** endpoints: /teams, /maps, /atlas, /setups, /operator, /drift,
       /silhouette/{map}.png, /dossier. Bind 127.0.0.1.
-- [ ] **4.2 Web app (WebStorm).** Vite + TypeScript + Canvas. Screens: picker → Atlas
+- [x] **4.2 Web app (WebStorm).** Vite + TypeScript + Canvas. Screens: picker → Atlas
       (time slider, category toggles, uncertainty halos) → Setups → Operator → What
       changed. Agree a style direction before coding: dark tactical theme, your own
       colour palette and icons, no Riot art. Footer with Riot disclaimer.
-- [ ] **4.3 Zone editor:** coach draws/names polygons, saved to `.cache/zones.json`.
-- [ ] **4.4 Dossier** print view, one page per map; test "Save as PDF" in Chrome.
+- [x] **4.3 Zone editor:** coach draws/names polygons, saved to `.cache/zones.json`.
+- [x] **4.4 Dossier** print view, one page per map; test "Save as PDF" in Chrome.
 
 ## Phase 5 — Hardening (Dec 29–Jan 4)
 - [ ] Fresh-clone test on a second machine or clean folder following README only.
-- [ ] Performance: ingest + first screen timings recorded in README.
+      *(Dec 7: passed from a clean-folder copy of the working tree; repeat from GitHub after the push)*
+- [x] Performance: ingest + first screen timings recorded in README.
 - [ ] `/compliance-audit` → fix every finding.
-- [ ] Edge cases: team with GC-only data, low-rate series, invalid sessions, missing
+      *(Dec 7: audit run. Open, human: `.idea/`/`.air/` evidence, showcase screenshots, AI_SHOWCASE blanks, VOD spot-check)*
+- [x] Edge cases: team with GC-only data, low-rate series, invalid sessions, missing
       supplement.
 
 ## Phase 6 — Story (Jan 4–9)

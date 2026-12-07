@@ -13,6 +13,8 @@ Key facts the parser relies on:
 - Every event carries a seriesState with all player positions (A19); samples are taken
   from it, at most one per player per `sample_every` seconds of the action phase.
 - Rounds of games rolled back by `series-!started-game` are dropped (A5), per session.
+- Plants carry the planter's position but no site (A7); loadouts come from the first
+  seriesState inventories after freeze end (A6).
 """
 
 from __future__ import annotations
@@ -31,6 +33,16 @@ FREEZE_END = "round-ended-freezetime"
 ROUND_WON = "team-won-round"
 KILL = "player-killed-player"
 DAMAGE = "player-damaged-player"
+PLANT = "player-completed-plantBomb"
+
+# Primary weapons by in-game price (highest first): a player's round loadout is the most
+# expensive primary in their inventory after freeze end (A6). Names as the feed spells
+# them in `inventory.items[].name`; Operator, Vandal, Phantom, Guardian, Bulldog, Bucky,
+# Stinger, Marshal and Outlaw were seen in kill keys / inventories.
+# VERIFY: Odin, Ares, Judge and Spectre spellings (not yet seen in a probed inventory).
+PRIMARY_WEAPONS = ("operator", "odin", "vandal", "phantom", "outlaw", "guardian", "bulldog",
+                   "judge", "ares", "spectre", "marshal", "stinger", "bucky")
+_PRIMARY_RANK = {w: i for i, w in enumerate(PRIMARY_WEAPONS)}
 
 DEFAULT_SAMPLE_EVERY_S = 2.0
 
@@ -108,7 +120,38 @@ class Damage:
     victim_xy: XY | None
 
 
-Record = Round | Kill | PositionSample | Damage
+@dataclass(frozen=True)
+class Plant:
+    """A completed spike plant. The feed has no site field (A7): the site is inferred
+    later from the planter's position."""
+
+    series_id: str
+    session: int
+    game_id: str
+    round_id: str
+    round_number: int | None
+    t_in_round: float | None
+    planter_id: str | None
+    team_id: str | None
+    xy: XY | None
+
+
+@dataclass(frozen=True)
+class Loadout:
+    """A player's primary weapon for a round, read once from the first seriesState after
+    freeze end (buys are over by then). `primary` is None on eco/pistol-only rounds."""
+
+    series_id: str
+    session: int
+    game_id: str
+    round_id: str
+    round_number: int | None
+    player_id: str
+    team_id: str
+    primary: str | None
+
+
+Record = Round | Kill | PositionSample | Damage | Plant | Loadout
 
 
 # --- small, defensive accessors ---------------------------------------------------------
@@ -166,6 +209,17 @@ def kill_weapon(event: dict[str, Any]) -> str | None:
     return None
 
 
+def primary_weapon(items: Any) -> str | None:
+    """Most expensive primary among `inventory.items[].name` (case-insensitive)."""
+    best: str | None = None
+    for it in items if isinstance(items, list) else []:
+        name = _str(_get(it, "name"))
+        w = name.lower() if name else None
+        if w in _PRIMARY_RANK and (best is None or _PRIMARY_RANK[w] < _PRIMARY_RANK[best]):
+            best = w
+    return best
+
+
 def _sides(round_target: dict[str, Any]) -> dict[str, str]:
     out: dict[str, str] = {}
     for t in _get(round_target, "state", "teams") or []:
@@ -191,6 +245,7 @@ class _Open:
     freeze_end_at: str | None = None
     winner: str | None = None
     win_type: str | None = None
+    loadouts_done: bool = False
 
     def t(self, ts: datetime | None) -> float | None:
         if ts is None or self.t0 is None:
@@ -288,11 +343,24 @@ def parse_events(
                 attacker_xy=xy(_get(e, "actor", "state", "game", "position")),
                 victim_xy=xy(_get(e, "target", "state", "game", "position")),
             )
+        elif etype == PLANT:
+            yield Plant(
+                series_id=series_id, session=ref.session, game_id=cur.game_id,
+                round_id=cur.round_id, round_number=cur.number, t_in_round=cur.t(ts),
+                planter_id=_str(_get(e, "actor", "id")),
+                team_id=_str(_get(e, "actor", "state", "teamId")),
+                xy=xy(_get(e, "actor", "state", "game", "position")),
+            )
         elif etype == ROUND_END and _str(_get(e, "target", "id")) == cur.round_id:
             yield close(ref.occurred_at, complete=True)
             cur, last_sample = None, {}
             continue
 
+        if cur.freeze_end_at is not None and not cur.loadouts_done:
+            loadouts = list(_loadouts(e, cur, ref.session, series_id))
+            if loadouts:
+                cur.loadouts_done = True
+                yield from loadouts
         if cur.freeze_end_at is not None:
             t = cur.t(ts)
             if t is not None:
@@ -300,6 +368,24 @@ def parse_events(
 
     if cur is not None:
         yield close(None, complete=False)
+
+
+def _loadouts(e: dict[str, Any], cur: _Open, session: int, series_id: str) -> Iterator[Loadout]:
+    """One Loadout per player, from the first seriesState that lists inventories."""
+    for g in _get(e, "seriesState", "games") or []:
+        if _str(_get(g, "id")) != cur.game_id:
+            continue
+        for team in _get(g, "teams") or []:
+            team_id = _str(_get(team, "id"))
+            for p in _get(team, "players") or []:
+                pid = _str(_get(p, "id"))
+                items = _get(p, "inventory", "items")
+                if not pid or not team_id or not isinstance(items, list):
+                    continue
+                yield Loadout(series_id=series_id, session=session, game_id=cur.game_id,
+                              round_id=cur.round_id, round_number=cur.number, player_id=pid,
+                              team_id=team_id, primary=primary_weapon(items))
+        return
 
 
 def _samples(

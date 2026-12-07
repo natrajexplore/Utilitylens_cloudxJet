@@ -21,7 +21,9 @@ def env(i, t, *events):
 
 def players_state(game="g-1"):
     return {"games": [{"id": game, "teams": [
-        {"id": "t-10", "players": [{"id": "p-1", "alive": True, "position": {"x": 10, "y": 20}}]},
+        {"id": "t-10", "players": [{"id": "p-1", "alive": True, "position": {"x": 10, "y": 20},
+                                     "inventory": {"items": [{"name": "Fakepistol"},
+                                                             {"name": "Operator"}]}}]},
         {"id": "t-30", "players": [{"id": "p-6", "alive": True, "position": {"x": 30, "y": 40}}]},
     ]}]}
 
@@ -42,6 +44,10 @@ FEED = [
                 "target": {"type": "player", "id": "p-6", "state": {
                     "teamId": "t-30", "game": {"id": "p-6", "position": {"x": 3, "y": 4}}}},
                 "seriesState": players_state()}),
+    env(41, 59, {"type": "player-completed-plantBomb",
+                 "actor": {"type": "player", "id": "p-1", "state": {
+                     "teamId": "t-10", "game": {"position": {"x": 5, "y": 6}}}},
+                 "target": {"type": "objective", "id": "fake-obj"}}),
     env(5, 80, {"type": "team-won-round",
                 "actor": {"type": "team", "id": "t-10",
                           "state": {"side": "attacker", "round": {"winType": "fake_win"}}},
@@ -97,7 +103,8 @@ def root(tmp_path, monkeypatch):
 
 def counts(con):
     return {t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
-            for t in ("series", "games", "rounds", "kills", "casts", "pos_samples", "ingest_log")}
+            for t in ("series", "games", "rounds", "kills", "casts", "pos_samples", "plants",
+                      "loadouts", "ingest_log")}
 
 
 def run(ids, force=False):
@@ -116,7 +123,11 @@ def test_ingest_one_series_writes_every_table(root, tmp_path):
     try:
         assert res.status == "ingested" and res.counts["rounds"] == 1
         assert c == {"series": 1, "games": 1, "rounds": 1, "kills": 1, "casts": 2,
-                     "pos_samples": 4, "ingest_log": 1}
+                     "pos_samples": 4, "plants": 1, "loadouts": 1, "ingest_log": 1}
+        assert con.execute("SELECT t_round_s, team_id, x, y FROM plants").fetchone() == (
+            28.0, "t-10", 5.0, 6.0)
+        assert dict(con.execute("SELECT player_id, primary_weapon FROM loadouts").fetchall()) == {
+            "p-1": "operator"}  # p-6 lists no inventory: no row
         rnd = con.execute("SELECT round_no, map, winner_team_id, win_type, team_a_id, team_a_side,"
                           " team_b_side, complete FROM rounds").fetchone()
         assert rnd == (1, "FakeMap", "t-10", "fake_win", "t-10", "attacker", "defender", True)
@@ -145,6 +156,16 @@ def test_incremental_skip_and_force_without_duplicates(root):
     con.close()
     assert res.status == "ingested" and c["rounds"] == 1 and c["casts"] == 2
     assert c["ingest_log"] == 2  # the log keeps history
+
+
+def test_older_schema_is_reingested_without_force(root):
+    run(["900002"])[2].close()
+    con = ingest.connect()
+    con.execute("UPDATE ingest_log SET schema_version = ?", [ingest.SCHEMA_VERSION - 1])
+    con.close()
+    (res,), c, con = run(["900002"])
+    con.close()
+    assert res.status == "ingested" and c["rounds"] == 1 and c["plants"] == 1
 
 
 def test_bad_series_fails_alone_and_leaves_nothing_behind(root):
@@ -232,3 +253,11 @@ def test_summarize():
     text = ingest.summarize(r, 3.0)
     assert "1 ingested, 1 skipped" in text and "3 rounds, 4 kills, 5 casts, 6 position" in text
     assert "2.0s per ingested series" in text and "failed: c: Boom: x" in text
+
+
+def test_main_cached_refreshes_what_is_cached(root, capsys):
+    assert ingest.main(["--cached", "--quiet"]) == 0  # no cache yet: nothing to do
+    assert "nothing to ingest" in capsys.readouterr().err
+    assert ingest.main(["--series", "900002", "--quiet"]) == 0
+    assert ingest.main(["--cached", "--quiet"]) == 0
+    assert "0 ingested, 1 skipped" in capsys.readouterr().out

@@ -1,10 +1,12 @@
-# web/ — UtilityLens UI (Phase 4.2, built in WebStorm)
+# web/: UtilityLens UI
 
-Planned stack: Vite + TypeScript + HTML Canvas, no UI framework required.
-Talks to the local API at http://127.0.0.1:8000.
+Vite + TypeScript + HTML Canvas, no UI framework. Talks to the local API only.
 
-Screens: Picker → Utility Atlas → Setups → Operator → What changed → Dossier (print).
+- `npm ci && npm run build`: typecheck + build into `dist/`, served by the API at http://127.0.0.1:8000
+- `npm run dev`: dev server on http://127.0.0.1:5173, proxying `/api` to port 8000
 
-Rules: no Riot art (draw maps from `/silhouette/{map}.png`), own colour palette and
-icons, Riot disclaimer in the footer, every number shows its n, landing points
-labelled "estimated".
+`src/main.ts` is the shell and picker, `src/mapview.ts` the canvas map, `src/views/` has
+one file per screen (Atlas + zone editor, Setups, Operator, What changed, Counter plan, Dossier).
+
+Rules: no Riot art (maps come from `/api/silhouette/{map}.png`), own palette, Riot
+disclaimer in the footer, every number shows its n, landing points labelled "estimated".

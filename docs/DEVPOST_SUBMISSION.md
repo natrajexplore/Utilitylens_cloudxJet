@@ -38,10 +38,15 @@ landing point can't be inferred from aim (map-targeted), which we show as unknow
 rather than faking.
 
 ## Accomplishments
-___ (e.g. landing calibration error, ingest speed, tells that matched VOD review)
+- Landing estimates for calibrated abilities: 6.6–10.3 m median error on held-out series,
+  vs 15–25 m when plotting where the caster stood.
+- One team's season (19 series) ingests in 90 s; the first screen loads in about 1.4 s.
+- The whole coach workflow runs locally, for VCT and Game Changers teams alike.
 
 ## What we learned
-___
+Test guesses against the data before building on them: 7 of 29 logged assumptions were
+wrong, including the ballistic throw model and our first clustering settings, which found
+no setups at all. (Add your own lesson here.)
 
 ## What's next
 Live mode during a series, team-shared zone libraries, and a mirror view of your own team.

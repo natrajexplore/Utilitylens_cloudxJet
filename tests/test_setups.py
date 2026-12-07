@@ -54,7 +54,8 @@ def test_zone_for_prefers_coach_zone_then_grid():
 
 
 def test_token_buckets_and_clamps():
-    assert token(Cast("smoke", "Mid", 17.9)) == "smoke@Mid@15"
+    assert token(Cast("smoke", "Mid", 17.9)) == "smoke@Mid@10"  # 10 s buckets (A13)
+    assert token(Cast("smoke", "Mid", 17.9), bucket_s=5.0) == "smoke@Mid@15"
     assert token(Cast("smoke", "Mid", -2.0)) == "smoke@Mid@0"
     assert pretty_token("smoke@B-Main@15") == "smoke B-Main 0:15"
     assert pretty_token("flash@A") == "flash A"

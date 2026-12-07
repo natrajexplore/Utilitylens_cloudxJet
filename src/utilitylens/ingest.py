@@ -2,6 +2,7 @@
 
     python -m utilitylens.ingest --team "<name or id>" --since 2025-06-01
     python -m utilitylens.ingest --series 2890336 2890337 --force
+    python -m utilitylens.ingest --cached     # refresh what is cached (e.g. after a schema bump)
 
 Writes ONLY to `config.duckdb_path()` (inside `.cache/` or $UTILITYLENS_CACHE_DIR, both
 checked to be outside the repo's tracked tree; there is deliberately no --db flag).
@@ -24,7 +25,7 @@ from typing import Any
 from .casts import Cast, land_cast, load_casts, load_rosters
 from .catalogue import load_catalogue
 from .config import duckdb_path, val_feed_path, val_supplement_path, validate_series_id
-from .feed import Kill, PositionSample, Round, parse_feed
+from .feed import Kill, Loadout, Plant, PositionSample, Round, parse_feed
 from .index import (
     GAME_SERIES,
     GAME_TEAM1,
@@ -42,7 +43,9 @@ from .index import (
     val_series,
 )
 
-SCHEMA_VERSION = 1
+# 2: + plants, loadouts. A series ingested under an older schema is re-ingested
+# automatically (no --force needed), so the cache never mixes table shapes.
+SCHEMA_VERSION = 2
 
 # Every column a table holds, in insert order. One source of truth for DDL and inserts.
 TABLES: dict[str, list[tuple[str, str]]] = {
@@ -91,13 +94,24 @@ TABLES: dict[str, list[tuple[str, str]]] = {
         ("player_id", "VARCHAR"), ("team_id", "VARCHAR"), ("x", "DOUBLE"), ("y", "DOUBLE"),
         ("alive", "BOOLEAN"),
     ],
+    "plants": [
+        ("series_id", "VARCHAR"), ("game_id", "VARCHAR"), ("round_id", "VARCHAR"),
+        ("round_no", "INTEGER"), ("t_round_s", "DOUBLE"), ("planter_id", "VARCHAR"),
+        ("team_id", "VARCHAR"), ("x", "DOUBLE"), ("y", "DOUBLE"),
+    ],
+    "loadouts": [
+        ("series_id", "VARCHAR"), ("game_id", "VARCHAR"), ("round_id", "VARCHAR"),
+        ("round_no", "INTEGER"), ("player_id", "VARCHAR"), ("team_id", "VARCHAR"),
+        ("primary_weapon", "VARCHAR"),
+    ],
     "ingest_log": [
         ("series_id", "VARCHAR"), ("ingested_at", "TIMESTAMP"), ("seconds", "DOUBLE"),
         ("rounds", "INTEGER"), ("kills", "INTEGER"), ("casts", "INTEGER"),
         ("pos_samples", "INTEGER"), ("casts_dropped", "INTEGER"), ("schema_version", "INTEGER"),
     ],
 }
-PER_SERIES_TABLES = ["games", "rounds", "kills", "casts", "pos_samples", "series"]
+PER_SERIES_TABLES = ["games", "rounds", "kills", "casts", "pos_samples", "plants", "loadouts",
+                     "series"]
 FALSE_VALUES = {"false", "0", "no", "f"}
 
 
@@ -117,7 +131,11 @@ def ensure_schema(con: Any) -> None:
 
 
 def ingested_series(con: Any) -> set[str]:
-    return {r[0] for r in con.execute("SELECT series_id FROM series").fetchall()}
+    """Series cached under the current schema (older ones get re-ingested)."""
+    return {r[0] for r in con.execute(
+        "SELECT s.series_id FROM series s JOIN (SELECT series_id, max(schema_version) AS v"
+        " FROM ingest_log GROUP BY series_id) l USING (series_id) WHERE l.v = ?",
+        [SCHEMA_VERSION]).fetchall()}
 
 
 def _insert(con: Any, table: str, rows: Sequence[tuple]) -> None:
@@ -189,6 +207,17 @@ def cast_row(c: Cast, index: int) -> tuple:
             c.low_rate, c.weight, c.land_x, c.land_y, c.land_method, c.land_conf)
 
 
+def plant_row(p: Plant) -> tuple:
+    x, y = p.xy or (None, None)
+    return (p.series_id, p.game_id, p.round_id, p.round_number, p.t_in_round, p.planter_id,
+            p.team_id, x, y)
+
+
+def loadout_row(lo: Loadout) -> tuple:
+    return (lo.series_id, lo.game_id, lo.round_id, lo.round_number, lo.player_id, lo.team_id,
+            lo.primary)
+
+
 def sample_row(s: PositionSample, map_name: str | None) -> tuple:
     return (s.series_id, s.game_id, s.round_id, s.round_number, map_name, s.t_in_round,
             s.player_id, s.team_id, s.x, s.y, s.alive)
@@ -244,6 +273,8 @@ def ingest_series(con: Any, series_id: str, ctx: Context, force: bool = False) -
         rounds: list[Round] = []
         kills: list[tuple] = []
         samples: list[PositionSample] = []
+        plants: list[tuple] = []
+        loadouts: list[tuple] = []
         for rec in parse_feed(feed, series_id, sample_every=ctx.sample_every):
             if isinstance(rec, Round):
                 rounds.append(rec)
@@ -251,6 +282,10 @@ def ingest_series(con: Any, series_id: str, ctx: Context, force: bool = False) -
                 kills.append(kill_row(rec))
             elif isinstance(rec, PositionSample):
                 samples.append(rec)
+            elif isinstance(rec, Plant):
+                plants.append(plant_row(rec))
+            elif isinstance(rec, Loadout):
+                loadouts.append(loadout_row(rec))
         maps = {r.game_id: r.map_name for r in rounds}
         meta = ctx.series_meta.get(series_id, {SERIES_ID: series_id})
         cast_stats: Counter[str] = Counter()
@@ -268,9 +303,11 @@ def ingest_series(con: Any, series_id: str, ctx: Context, force: bool = False) -
         _insert(con, "kills", kills)
         _insert(con, "casts", casts)
         _insert(con, "pos_samples", [sample_row(s, maps.get(s.game_id)) for s in samples])
+        _insert(con, "plants", plants)
+        _insert(con, "loadouts", loadouts)
         _insert(con, "series", [series_row(meta, val_supplement_path(series_id).is_file(), now)])
         counts.update(rounds=len(rounds), kills=len(kills), casts=len(casts),
-                      pos_samples=len(samples))
+                      pos_samples=len(samples), plants=len(plants), loadouts=len(loadouts))
         dropped = cast_stats["records"] - cast_stats["kept"]
         seconds = time.perf_counter() - t0
         _insert(con, "ingest_log", [(series_id, now, seconds, counts["rounds"], counts["kills"],
@@ -330,14 +367,30 @@ def summarize(results: Sequence[SeriesResult], seconds: float) -> str:
         (f"series: {by['ingested']} ingested, {by['skipped']} skipped (already cached), "
          f"{by['failed']} failed, {by['missing']} missing"),
         (f"rows:   {tot['rounds']} rounds, {tot['kills']} kills, {tot['casts']} casts, "
-         f"{tot['pos_samples']} position samples"),
+         f"{tot['pos_samples']} position samples, {tot['plants']} plants, "
+         f"{tot['loadouts']} loadouts"),
         f"time:   {seconds:.1f}s total, {per:.1f}s per ingested series",
     ]
     lines += [f"failed: {r.series_id}: {r.error}" for r in results if r.status == "failed"]
     return "\n".join(lines)
 
 
+def cached_series() -> list[str]:
+    """Series ids already in the cache (empty if there is no cache yet)."""
+    path = duckdb_path()
+    if not path.is_file():
+        return []
+    con = connect(path)
+    try:
+        return [r[0] for r in con.execute(
+            "SELECT series_id FROM series ORDER BY scheduled_start, series_id").fetchall()]
+    finally:
+        con.close()
+
+
 def resolve_series(args: argparse.Namespace) -> list[str]:
+    if getattr(args, "cached", False):
+        return cached_series()
     if args.series:
         return list(dict.fromkeys(validate_series_id(s) for s in args.series))
     matches = find_team(args.team)
@@ -357,6 +410,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     who = ap.add_mutually_exclusive_group(required=True)
     who.add_argument("--team", help="team name, alias or id (ambiguous names list the options)")
     who.add_argument("--series", nargs="+", metavar="ID", help="explicit series ids")
+    who.add_argument("--cached", action="store_true",
+                     help="every series already cached (re-ingests those from an older schema)")
     ap.add_argument("--since", help="only series scheduled on/after YYYY-MM-DD (with --team)")
     ap.add_argument("--event", action="append", help="event name filter, repeatable (with --team)")
     ap.add_argument("--force", action="store_true", help="re-ingest series already in the cache")

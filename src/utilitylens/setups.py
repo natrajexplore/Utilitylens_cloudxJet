@@ -1,7 +1,7 @@
 """Setup fingerprints and early tells (docs/ARCHITECTURE.md, "Setup fingerprints").
 
 1. Each (team, game, round) becomes a bag of tokens `kind@zone@bucket` built from the
-   team's utility in that round (zones = coach polygons, else grid cells; 5 s buckets).
+   team's utility in that round (zones = coach polygons, else 15 m grid cells; 10 s buckets; casts up to 0:45).
 2. Rounds are clustered by Jaccard distance (average linkage, distance threshold).
 3. A setup = a cluster with n >= min_n → share, round win % (Wilson CI), timing band,
    sites hit, and its signature tokens.
@@ -25,10 +25,11 @@ from .stats import fmt_clock, quantile, wilson_interval
 Point = tuple[float, float]
 Polygon = Sequence[Point]
 
-DEFAULT_BUCKET_S = 5.0
+DEFAULT_BUCKET_S = 10.0  # A13 tuned (scripts/tune_setups.py, METHODOLOGY.md)
 DEFAULT_TELL_CUTOFF_S = 20.0
-DEFAULT_THRESHOLD = 0.6  # tuned per docs/METHODOLOGY.md; Jaccard distance in [0, 1]
-DEFAULT_CELL_CM = 1000.0
+DEFAULT_THRESHOLD = 0.85  # A13 tuned; Jaccard distance in [0, 1] (average linkage)
+DEFAULT_CELL_CM = 1500.0  # A13 tuned: 15 m grid cells when no coach zone covers a point
+DEFAULT_HORIZON_S: float | None = 45.0  # A13 tuned: later casts are reactions, not the setup
 MIN_N = 3
 UNKNOWN_ZONE = "unknown"
 
@@ -195,6 +196,7 @@ class Fingerprint:
     tells: list[Tell]
     n_rounds: int
     n_rare_rounds: int  # rounds in clusters smaller than min_n (hidden, still counted)
+    n_no_utility: int = 0  # rounds with no cast at all (e.g. no supplement): never a setup
 
 
 def _summarise(sid: str, members: Sequence[RoundBag], total: int, sig_share: float) -> Setup:
@@ -270,11 +272,16 @@ def fingerprint(
 ) -> Fingerprint:
     """Cluster rounds into setups (n >= min_n shown) and find their early tells."""
     rounds = list(rounds)
-    clusters = [c for c in cluster_rounds(rounds, threshold) if len(c) >= min_n]
+    # Empty bags are identical to each other (distance 0) and would form a fake setup.
+    with_utility = [i for i, r in enumerate(rounds) if r.tokens]
+    clusters = [[with_utility[j] for j in c]
+                for c in cluster_rounds([rounds[i] for i in with_utility], threshold)
+                if len(c) >= min_n]
     shown = {f"S{i + 1}": c for i, c in enumerate(clusters)}
     setups = [_summarise(sid, [rounds[i] for i in idxs], len(rounds), signature_share)
               for sid, idxs in shown.items()]
     names = {s.setup_id: s.name for s in setups}
     tells = find_tells(rounds, shown, names, min_n=min_n, cutoff_s=cutoff_s)
     n_shown = sum(len(c) for c in clusters)
-    return Fingerprint(setups, tells, len(rounds), len(rounds) - n_shown)
+    n_empty = len(rounds) - len(with_utility)
+    return Fingerprint(setups, tells, len(rounds), len(rounds) - n_shown - n_empty, n_empty)

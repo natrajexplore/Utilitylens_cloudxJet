@@ -7,7 +7,7 @@ else
 endif
 SERIES ?=
 
-.PHONY: setup test probe ingest api web guard guard-all lint check
+.PHONY: setup test probe ingest api web web-build app guard guard-all lint check
 
 setup:
 	$(BOOTSTRAP_PY) -m venv .venv
@@ -36,6 +36,14 @@ api:
 
 web:
 	cd web && npm install && npm run dev
+
+# Build the web app once; the API then serves it at http://127.0.0.1:8000/
+web-build:
+	cd web && npm ci && npm run build
+
+# One command for judges: build the UI and start the API that serves it (loopback only).
+app: web-build
+	$(PY) -m utilitylens.api
 
 # Staged files (paths + content). Runs automatically as the pre-commit hook.
 guard:

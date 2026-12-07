@@ -17,9 +17,9 @@ Built for **Cloud9 x JetBrains: Sky's The Limit 2026**, Category 1 (VALORANT / G
 Changers), with PyCharm, WebStorm, DataGrip, JetBrains Air (Claude Agent) and Junie.
 How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
-> **Status: in active development.** The streaming reader, feed parser, casts join, analytics core
-> and security controls are built and tested against the real data schema
-> (212 tests, all synthetic). The whole ingest pipeline is done, from feeds to the DuckDB cache; analytics on real rounds and the UI come next. See
+> **Status: feature-complete, hardening.** The full coach workflow runs locally on real
+> data: ingest → DuckDB cache → analytics → API → web app → printable dossier
+> (276 tests, all synthetic). Demo video and submission come next. See
 > [What works today](#what-works-today) and the [roadmap](#roadmap).
 
 **Contents:**
@@ -40,9 +40,11 @@ How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 | If you want to see… | Open |
 |---|---|
 | How agents were taught a data licence | [AGENTS.md](AGENTS.md) → [scripts/claude_bash_guard.py](scripts/claude_bash_guard.py) → [AI_SHOWCASE.md](AI_SHOWCASE.md) |
-| The "probe before you code" discipline | [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md): 25 assumptions, 6 proven **wrong** by probing before any code relied on them |
+| The "probe before you code" discipline | [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md): 29 assumptions, 7 proven **wrong** by probing or held-out tests before any result relied on them |
 | The analytics idea | [src/utilitylens/setups.py](src/utilitylens/setups.py) (fingerprints + tells) and [src/utilitylens/landing.py](src/utilitylens/landing.py) (throw model) |
 | Real-data parsing | [src/utilitylens/feed.py](src/utilitylens/feed.py) + [tests/test_feed.py](tests/test_feed.py) |
+| Tuning on real data, and its limits | [docs/METHODOLOGY.md](docs/METHODOLOGY.md) → "Tuning the setup clustering" + [scripts/tune_setups.py](scripts/tune_setups.py) |
+| The app | `make app` → http://127.0.0.1:8000 ([src/utilitylens/scout.py](src/utilitylens/scout.py) serves every screen; UI in [web/src](web/src)) |
 | Security posture | [SECURITY.md](SECURITY.md): threats T1–T14, each mapped to a control and a test |
 
 ---
@@ -187,22 +189,24 @@ supplement fields the landing model uses. One limit worth knowing for the demo: 
 | **Feed parser:** rounds, kills, 2 s position samples | ✅ built + tested, smoke-tested on real series |
 | **Casts join:** supplement ⨝ rounds ⨝ rosters, quality rules, low-rate weighting | ✅ built + tested, smoke-tested on real series |
 | **Landing model:** wired to the catalogue; damaging projectiles **calibrated against damage events** (holdout median error 6.6–10.3 m vs 15–25 m baseline) | ✅ built + tested |
-| Setup fingerprints + tells with Wilson intervals | ✅ core built + tested |
+| **Setup fingerprints + tells** on real rounds, clustering **tuned with a split-half check** (A13: 4.5 setups per map-side, 78 % of rounds covered, 60 % of the other half's rounds explained) | ✅ built + tested |
+| **Data-drawn maps:** silhouette from position density (adaptive grid, blur, cleanup) → PNG; **bomb sites inferred** from plant positions | ✅ built + tested |
+| **Operator profiler:** Operator rounds from round loadouts (91 % of Operator kills match an Operator loadout), opening duels, hold spots + kill angles | ✅ built + tested |
+| **What changed** (last N series or latest patch) and **counter-plan cards** (deterministic, with evidence) | ✅ built + tested |
+| **API + web app:** FastAPI on loopback; Utility Atlas (time window, kind toggles, halos), Setups, Operator, What changed, Counter plan; **zone editor**; printable **dossier** (one page per map, tested with Chrome print-to-PDF) | ✅ built + tested |
 | **Ability catalogue:** 111 abilities (100 % of ids in the data), throw method + utility kind, validated loader | ✅ built + tested (throw speeds await calibration) |
 | Security controls (guards, hooks, CI, API hardening) | ✅ built + tested |
 | **`make ingest` → DuckDB:** incremental, one transaction per series, progress + summary | ✅ built + tested (one team's season: 19 series in 90 s) |
-| Junie review pass, DataGrip sanity check | 🚧 Phase 2 |
-| Silhouette, Operator profiler, drift, counter cards | 🚧 Phase 3 |
-| API endpoints, web UI, dossier | 🚧 Phase 4 |
+| Junie review passes (2.6, 3.6), DataGrip sanity check | 🚧 human/Junie tasks |
 
-**212 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
+**276 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
 On real feeds the parser takes about 1–5 s per series. Smoke-test checks (counts only):
 every round has a winner and both sides, 100% of kills have positions, and 94–98% have
 a weapon (the rest are ability kills).
 
 ## Run it locally
 
-**Requirements:** Python 3.12+, Node 20+, git, `make` (Git Bash on Windows works), ~3 GB disk.
+**Requirements:** Python 3.12+, Node 20+, git, ~3 GB disk. `make` is optional (see "Without make").
 
 ```bash
 # 1. Get the GRID data NEXT TO this repo (never inside it), VALORANT only
@@ -215,11 +219,38 @@ cd Utilitylens_cloudxJet
 make setup          # venv, deps, git hooks, .env (STL_DATA_DIR=../stl-hackathon-2026-grid-starter)
 make check          # lint + tests + data guard: the same checks as CI
 
-# 3. Build the local cache for one opponent (~5 s per series), then start the app (Phase 4)
+# 3. Build the local cache for one opponent (~5 s per series), then start the app
 make ingest ARGS="--team <team name or id> --since 2025-06-01"
-make api            # http://127.0.0.1:8000  (loopback only, by design)
-make web            # http://localhost:5173
+make app            # builds the web UI once, then serves everything at http://127.0.0.1:8000
 ```
+
+Open **http://127.0.0.1:8000**, pick the opponent and a map. For UI development, run
+`make api` and `make web` (Vite dev server on http://127.0.0.1:5173) instead of `make app`.
+
+#### Without make (e.g. plain Windows)
+`make` isn't installed by default on Windows. The same steps by hand (PowerShell or Git
+Bash; on macOS/Linux use `.venv/bin/python`):
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -e ".[dev]"
+copy .env.example .env                       # cp on Git Bash; edit STL_DATA_DIR if needed
+sh scripts/install_git_hooks.sh              # optional for judges: data-leak guard hooks
+.venv/Scripts/python -m pytest -q            # 276 synthetic tests
+.venv/Scripts/python -m utilitylens.ingest --team "<team name or id>" --since 2025-06-01
+cd web && npm ci && npm run build && cd ..
+.venv/Scripts/python -m utilitylens.api      # http://127.0.0.1:8000
+```
+
+#### Timings (measured Dec 7 2026 on a Windows laptop, fresh folder)
+| Step | Time |
+|---|---|
+| venv + `pip install -e ".[dev]"` | 2 min 40 s |
+| Tests (276) | 28 s |
+| Ingest, 7 series (364 rounds) | 42 s (5.8 s per series); a full season of 19 series: 90 s |
+| Web build (`npm ci` + build) | 15 s |
+| First screen (Utility Atlas) | 1.4 s; other screens < 0.1 s; 4-map dossier 1.0 s |
+| Dossier → PDF (Chrome print) | 4 pages in ~4 s |
 
 Expected layout:
 ```
@@ -240,8 +271,9 @@ hackathon/
 | `make lint` | Ruff over `src`, `tests`, `scripts` |
 | `make check` | Lint + tests + full data/secret guard (tracked files and history) |
 | `make probe SERIES=<id>` | Value-free schema probe of one series: key paths and types only |
-| `make ingest ARGS=...` | Build `.cache/utilitylens.duckdb` for a team (`--team`, `--since`, `--event`, `--series`, `--force`); incremental, re-runs skip cached series |
-| `make api` / `make web` | Start the local API / web dev server |
+| `make ingest ARGS=...` | Build `.cache/utilitylens.duckdb` for a team (`--team`, `--since`, `--event`, `--series`, `--force`, `--cached`); incremental, re-runs skip cached series, older-schema series are rebuilt |
+| `make app` | Build the web UI and serve app + API at http://127.0.0.1:8000 |
+| `make api` / `make web` | Start the local API / Vite dev server (UI development) |
 | `make guard` | Check staged files for data or secrets (also runs as pre-commit) |
 
 ## Security & data protection
@@ -262,11 +294,13 @@ Full threat model with each control mapped to its test: **[SECURITY.md](SECURITY
 ## Project layout
 
 ```
-src/utilitylens/   config · gridio · index · feed · casts · calibrate · ingest · landing · setups · stats · catalogue · api
-scripts/           guard_no_data · claude_bash_guard · claude_write_guard · pyrun.sh · probe_schema
-tests/             synthetic-fixture unit tests (feed, casts, calibrate, catalogue, ingest, security, setups, index, landing, guards)
+src/utilitylens/   ingest: config · gridio · index · feed · casts · catalogue · landing · calibrate · ingest
+                   analytics: silhouette · setups · sites · labels · operator_profile · drift · counters · stats
+                   serving: store (read-only DuckDB) · scout (one function per screen) · api
+scripts/           guard_no_data · claude_bash_guard · claude_write_guard · pyrun.sh · probe_schema · calibrate_landing · tune_setups
+tests/             synthetic-fixture unit tests, incl. a synthetic DuckDB cache for the API and edge cases
 docs/              product spec, architecture, methodology, build plan, assumptions, compliance
-web/               TypeScript + Vite + Canvas UI (Phase 4)
+web/               TypeScript + Vite + Canvas UI: atlas, setups, Operator, what changed, counter plan, dossier
 .claude/ .junie/   agent rules and hooks: one rulebook (AGENTS.md) shared by both agents
 ```
 
@@ -290,9 +324,9 @@ licence is in [AI_SHOWCASE.md](AI_SHOWCASE.md).
 | S · Security | Dec 6 | Fail-closed guards, hooks, CI, API hardening | ✅ |
 | 1 · Learn the data | Dec 6–10 | Value-free probe, assumptions log, index | ✅ (1.3 Junie tests pending) |
 | 2 · Ingest | Dec 10–15 | Feed parser ✅ · casts join ✅ · catalogue ✅ · landing v1 ✅ · `make ingest` ✅ | ✅ (2.6 Junie review pending) |
-| 3 · Analytics | Dec 15–21 | Silhouette, setups + tells on real rounds, Operator, drift, counters | 🚧 core done |
-| 4 · API + UI | Dec 21–29 | FastAPI endpoints, Canvas atlas, zone editor, dossier | ⏳ |
-| 5 · Hardening | Dec 29–Jan 4 | Fresh-clone test, timings, compliance audit, edge cases | ⏳ |
+| 3 · Analytics | Dec 15–21 | Silhouette ✅ · setups + tells tuned ✅ · Operator ✅ · drift ✅ · counters ✅ | ✅ (3.6 Junie tests pending) |
+| 4 · API + UI | Dec 21–29 | FastAPI endpoints ✅ · Canvas atlas ✅ · zone editor ✅ · dossier ✅ | ✅ |
+| 5 · Hardening | Dec 29–Jan 4 | Fresh-folder test ✅ · timings ✅ · compliance audit ✅ · edge cases ✅ | ✅ (IDE evidence + screenshots: human) |
 | 6–7 · Story + submit | Jan 4–11 | Demo video, methodology, Devpost | ⏳ |
 
 Task-level detail: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).

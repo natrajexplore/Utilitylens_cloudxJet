@@ -248,3 +248,41 @@ def test_parse_feed_two_passes_with_rollback(tmp_path):
     assert [r.game_id for r in rounds] == ["g-2"]
     assert [(k.game_id, k.t_in_round) for k in kills] == [("g-2", 1.0)]
     assert rounds[0].series_id == "s-fake" and rounds[0].winner_team_id == "t-a"
+
+
+# --- plants and loadouts (Phase 3) -----------------------------------------------------------
+
+from utilitylens.feed import Loadout, Plant, primary_weapon
+
+
+def test_primary_weapon_picks_most_expensive_known_primary():
+    items = [{"name": "Classic"}, {"name": "Vandal"}, {"name": "Operator"}, {"name": "Spike"}]
+    assert primary_weapon(items) == "operator"
+    assert primary_weapon([{"name": "Sheriff"}, {"name": "lightShield"}]) is None
+    assert primary_weapon(None) is None and primary_weapon([{"x": 1}]) is None
+
+
+def test_plants_and_one_loadout_per_player_per_round():
+    from utilitylens.gridio import EventRef
+
+    def ref(event, s):
+        return EventRef(session=0, sequence_number=None,
+                        occurred_at=f"2030-01-01T00:00:{s:06.3f}Z", envelope_id=None, event=event)
+
+    def state(weapon):
+        return {"games": [{"id": "g-1", "teams": [{"id": "t-1", "players": [
+            {"id": "p-1", "position": {"x": 0, "y": 0},
+             "inventory": {"items": [{"name": weapon}]}}]}]}]}
+
+    start = {"type": "game-started-round", "actor": {"type": "game", "id": "g-1"},
+             "target": {"type": "round", "id": "r-1", "state": {}}}
+    freeze = {"type": "round-ended-freezetime", "actor": {"type": "round", "id": "r-1"},
+              "seriesState": state("Phantom")}
+    later = {"type": "fake-event", "seriesState": state("Operator")}  # a pickup: ignored
+    plant = {"type": "player-completed-plantBomb", "actor": {"type": "player", "id": "p-1",
+             "state": {"teamId": "t-1", "game": {"position": {"x": 7, "y": 8}}}}}
+    recs = list(parse_events([ref(start, 1), ref(freeze, 10), ref(later, 20), ref(plant, 30)], "s"))
+    (lo,) = [r for r in recs if isinstance(r, Loadout)]
+    assert (lo.player_id, lo.team_id, lo.primary) == ("p-1", "t-1", "phantom")
+    (pl,) = [r for r in recs if isinstance(r, Plant)]
+    assert (pl.t_in_round, pl.team_id, pl.xy) == (20.0, "t-1", (7.0, 8.0))
