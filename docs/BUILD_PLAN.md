@@ -47,7 +47,7 @@ given to Junie so the AI showcase shows both agents.
   > players,tournaments}.csv; functions `find_team(name_or_id)`, `series_for_team(team_id,
   > since=None, events=None)`, `is_low_rate(series_id)`. Follow teams by ID. Synthetic-CSV
   > unit tests only.
-- [ ] **1.3 [Junie] Tests for gridio.py** (sessions + rollbacks) with synthetic envelopes.
+- [x] **1.3 [Junie] Tests for gridio.py** (sessions + rollbacks) with synthetic envelopes.
 
 ## Phase 2 — Ingest to DuckDB (Dec 10–15)
 - [x] **2.1 Feed parser.** Prompt:

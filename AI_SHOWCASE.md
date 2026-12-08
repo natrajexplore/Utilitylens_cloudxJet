@@ -175,3 +175,14 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** installed Python; approved the fix before commit. (add more if needed)
 - **Time saved (estimate):** — (fill in)
 - **Screenshot:** `docs/showcase/2026-12-08-python-setup.png`
+
+### 2026-12-08 · Phase 1.3 · agent: Junie · IDE: PyCharm
+- **Goal:** add synthetic edge-case coverage for feed sessions, rollbacks and full-state snapshots.
+- **What the agent did:**
+  - Added session and rollback tests plus file-scan parity cases for blank lines and marker text.
+  - Reproduced and fixed the blank-first-line failure in `rolled_back_game_ids_in_file`.
+  - Verified 301 tests pass and Ruff checks are clean.
+- **IDE features that helped:** —
+- **Human correction:** (fill in)
+- **Time saved (estimate):** (fill in)
+- **Screenshot:** `docs/showcase/junie-1.3.png`

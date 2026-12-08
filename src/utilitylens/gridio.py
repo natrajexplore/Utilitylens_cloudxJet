@@ -121,10 +121,14 @@ def rolled_back_game_ids_in_file(path: str | Path) -> dict[int, set[str]]:
 
     def relevant() -> Iterator[dict[str, Any]]:
         with open_zst_text(path) as f:
+            seen_envelope = False
             for line_no, line in enumerate(f, start=1):
                 if len(line) > MAX_LINE_CHARS:
                     raise FeedFormatError(path, line_no, f"line longer than {MAX_LINE_CHARS} chars")
-                if line_no == 1 or any(m in line for m in markers):
+                if not line.strip():
+                    continue
+                if not seen_envelope or any(m in line for m in markers):
+                    seen_envelope = True
                     try:
                         obj = json.loads(line)
                     except json.JSONDecodeError as exc:
