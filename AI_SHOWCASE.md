@@ -200,3 +200,15 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** Chose which of the 8 findings to fix (1, 2, 5, 6, 7). A review with Claude Code then found that the new JSON allow-list let newly staged files through, so I sent it back to Junie for a fixed list and a regression test.
 - **Time saved (estimate):** (fill in)
 - **Screenshot:** `docs/showcase/junie-2.6.png`
+
+### 2026-12-08 · Phase 3.6 · agent: Junie · IDE: PyCharm
+- **Goal:** add synthetic property-style coverage for setup fingerprints and drift edge cases.
+- **What the agent did:**
+  - Added `tests/test_properties.py` with 50 seeded generated cases and checks for fingerprint and drift invariants.
+  - Covered small and no-utility inputs, identical rounds, no recent series, and a direct empty-baseline drift call.
+  - Confirmed the app's `Scout.drift()` prevents an empty baseline from producing “new” labels; left source behavior unchanged.
+  - Verified 382 tests pass, Ruff passes, and the focused file completes in 1.60 seconds.
+- **IDE features that helped:** —
+- **Human correction:** (fill in)
+- **Time saved (estimate):** (fill in)
+- **Screenshot:** `docs/showcase/junie-3.6.png`

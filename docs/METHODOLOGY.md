@@ -51,7 +51,7 @@ is no random baseline yet; and the cache behind it holds one team's season, so m
 map-sides are that team or its opponents.
 
 ## Validation
-- Unit tests on synthetic data for every analytics function (276 tests in all).
+- Unit tests on synthetic data for every analytics function (382 tests in all).
 - Landing calibration error on damaging projectiles: 6.6–10.3 m median per ability
   on held-out series, vs 15–25 m when plotting the caster (1,722 cast→damage pairs, 80 series).
 - Spot-check against VODs: **not done yet** (TODO, human): ___ / ___ setups matched.

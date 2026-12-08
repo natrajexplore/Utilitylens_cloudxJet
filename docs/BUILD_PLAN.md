@@ -86,7 +86,7 @@ given to Junie so the AI showcase shows both agents.
       hold-spot clusters (DBSCAN on killer positions), angle lines, side split.
 - [x] **3.4 What changed.** recent N series vs baseline; patch boundary from games.csv.
 - [x] **3.5 Counter cards.** deterministic templates from setup/OP stats.
-- [ ] **3.6 [Junie]** property-style tests for setups and drift edge cases (n<3, empty).
+- [x] **3.6 [Junie]** property-style tests for setups and drift edge cases (n<3, empty).
 
 ## Phase 4 — API + UI (Dec 21–29)
 - [x] **4.1 FastAPI** endpoints: /teams, /maps, /atlas, /setups, /operator, /drift,

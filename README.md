@@ -19,7 +19,7 @@ How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
 > **Status: feature-complete, hardening.** The full coach workflow runs locally on real
 > data: ingest → DuckDB cache → analytics → API → web app → printable dossier
-> (276 tests, all synthetic). Demo video and submission come next. See
+> (382 tests, all synthetic). Demo video and submission come next. See
 > [What works today](#what-works-today) and the [roadmap](#roadmap).
 
 **Contents:**
@@ -199,7 +199,7 @@ supplement fields the landing model uses. One limit worth knowing for the demo: 
 | **`make ingest` → DuckDB:** incremental, one transaction per series, progress + summary | ✅ built + tested (one team's season: 19 series in 90 s) |
 | Junie review passes (2.6, 3.6), DataGrip sanity check | 🚧 human/Junie tasks |
 
-**276 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
+**382 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
 On real feeds the parser takes about 1–5 s per series. Smoke-test checks (counts only):
 every round has a winner and both sides, 100% of kills have positions, and 94–98% have
 a weapon (the rest are ability kills).
@@ -237,7 +237,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -e ".[dev]"
 cp .env.example .env                         # edit STL_DATA_DIR if the data is elsewhere
 sh scripts/install_git_hooks.sh              # optional for judges: data-leak guard hooks
-.venv/Scripts/python -m pytest -q            # 276 synthetic tests
+.venv/Scripts/python -m pytest -q            # 382 synthetic tests
 .venv/Scripts/python -m utilitylens.ingest --team "<team name or id>" --since 2025-06-01
 cd web && npm ci && npm run build && cd ..
 .venv/Scripts/python -m utilitylens.api      # http://127.0.0.1:8000
