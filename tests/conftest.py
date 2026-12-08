@@ -7,11 +7,20 @@ from pathlib import Path
 import pytest
 
 
-def write_zst_jsonl(path: Path, rows: list[dict]) -> Path:
-    import zstandard
+def zst_compress(data: bytes) -> bytes:
+    """Same choice as gridio: stdlib on Python 3.14+, else the zstandard package."""
+    try:
+        from compression import zstd
+    except ImportError:
+        import zstandard
 
+        return zstandard.ZstdCompressor().compress(data)
+    return zstd.compress(data)
+
+
+def write_zst_jsonl(path: Path, rows: list[dict]) -> Path:
     data = "\n".join(json.dumps(r) for r in rows).encode("utf-8")
-    path.write_bytes(zstandard.ZstdCompressor().compress(data))
+    path.write_bytes(zst_compress(data))
     return path
 
 

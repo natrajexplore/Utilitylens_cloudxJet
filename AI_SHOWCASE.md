@@ -164,3 +164,14 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** — (fill in)
 - **Time saved (estimate):** —
 - **Screenshot:** —
+
+### 2026-12-08 · Phase 5 (new Python setup) · agent: Claude Code (Opus 5.5) · IDE: terminal — edit if run from the Air terminal
+- **Goal:** get the project running again after the virtualenv lost its Python install.
+- **What the agent did:**
+  - Rebuilt `.venv` on Python 3.15 and found 21 tests failing or erroring: the test helpers always imported `zstandard`, which the project doesn't install on Python 3.14+.
+  - Added one `zst_compress` helper in `tests/conftest.py` (stdlib first, like `gridio.py`) and used it in `tests/test_security.py`. App code unchanged.
+  - 276 tests and lint pass; the local app starts and reads the existing cache.
+- **IDE features that helped:** —
+- **Human correction:** installed Python; approved the fix before commit. (add more if needed)
+- **Time saved (estimate):** — (fill in)
+- **Screenshot:** `docs/showcase/2026-12-08-python-setup.png`

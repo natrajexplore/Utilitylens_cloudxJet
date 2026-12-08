@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from conftest import write_zst_jsonl
+from conftest import write_zst_jsonl, zst_compress
 from fastapi.testclient import TestClient
 
 from utilitylens import config
@@ -109,9 +109,7 @@ def test_serve_refuses_public_bind():
 # --- feed reader robustness -----------------------------------------------------------
 def test_bad_json_reports_line_without_content(tmp_path):
     p = tmp_path / "bad.jsonl.zst"
-    import zstandard
-
-    p.write_bytes(zstandard.ZstdCompressor().compress(b'{"a": 1}\n{"secret-ish": \n'))
+    p.write_bytes(zst_compress(b'{"a": 1}\n{"secret-ish": \n'))
     with pytest.raises(FeedFormatError) as e:
         list(read_jsonl_zst(p))
     assert e.value.line_no == 2 and "secret-ish" not in str(e.value)
@@ -121,9 +119,7 @@ def test_bad_json_reports_line_without_content(tmp_path):
 def test_non_object_and_oversized_lines(tmp_path):
     p = write_zst_jsonl(tmp_path / "x.jsonl.zst", [{"ok": 1}])
     big = tmp_path / "big.jsonl.zst"
-    import zstandard
-
-    big.write_bytes(zstandard.ZstdCompressor().compress(b"[1,2]\n" + b'{"k": "' + b"x" * 200 + b'"}\n'))
+    big.write_bytes(zst_compress(b"[1,2]\n" + b'{"k": "' + b"x" * 200 + b'"}\n'))
     with pytest.raises(FeedFormatError):
         list(read_jsonl_zst(big))
     with pytest.raises(FeedFormatError):
