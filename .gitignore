@@ -14,6 +14,7 @@ meta/
 .cache/
 data/
 exports/
+*.pdf
 
 # --- Python ---
 .venv/

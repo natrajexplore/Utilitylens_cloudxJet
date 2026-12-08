@@ -72,7 +72,7 @@ given to Junie so the AI showcase shows both agents.
 - [x] **2.5 `make ingest`.** *(done Dec 7: one team's 2025–26 season = 19 series in 90 s (4.6 s/series), 15 MB cache; re-run with nothing new: 0.3 s)* CLI `python -m utilitylens.ingest --team <id|name> --since
       2025-06-01` writing to `.cache/utilitylens.duckdb`, incremental by series id, with a
       progress bar and a summary. Measure runtime for one team's season; note it.
-- [ ] **2.6 [Junie] Review pass:** "Review src/utilitylens for any path where data could
+- [x] **2.6 [Junie] Review pass:** "Review src/utilitylens for any path where data could
       be written outside .cache or committed; review tests use only synthetic data."
 - [ ] Open the DuckDB in **DataGrip**, sanity-check counts, take screenshots.
 

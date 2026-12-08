@@ -24,8 +24,17 @@ from typing import Any
 
 from .casts import Cast, land_cast, load_casts, load_rosters
 from .catalogue import load_catalogue
-from .config import duckdb_path, val_feed_path, val_supplement_path, validate_series_id
+from .config import (
+    REPO_ROOT,
+    data_dir,
+    duckdb_path,
+    is_within,
+    val_feed_path,
+    val_supplement_path,
+    validate_series_id,
+)
 from .feed import Kill, Loadout, Plant, PositionSample, Round, parse_feed
+from .gridio import FeedFormatError
 from .index import (
     GAME_SERIES,
     GAME_TEAM1,
@@ -120,7 +129,13 @@ FALSE_VALUES = {"false", "0", "no", "f"}
 def connect(path: Path | None = None) -> Any:
     import duckdb
 
-    con = duckdb.connect(str(path or duckdb_path()))
+    db_path = duckdb_path() if path is None else Path(path).expanduser().resolve()
+    if path is not None:
+        if is_within(db_path, REPO_ROOT) and not is_within(db_path, REPO_ROOT / ".cache"):
+            raise ValueError("DuckDB path inside the repo must be under .cache/")
+        if is_within(db_path, data_dir()):
+            raise ValueError("DuckDB path must not be inside the GRID data folder")
+    con = duckdb.connect(str(db_path))
     ensure_schema(con)
     return con
 
@@ -320,9 +335,10 @@ def ingest_series(con: Any, series_id: str, ctx: Context, force: bool = False) -
             con.execute("ROLLBACK")
         except Exception:  # noqa: BLE001, S110 - no transaction was open
             pass
-        # type + message only: our own errors (FeedFormatError etc.) never carry data
+        error = (f"FeedFormatError: {exc}"[:200] if isinstance(exc, FeedFormatError)
+                 else type(exc).__name__)
         return SeriesResult(series_id, "failed", time.perf_counter() - t0,
-                            error=f"{type(exc).__name__}: {exc}"[:200])
+                            error=error)
 
 
 # --- many series ----------------------------------------------------------------------------

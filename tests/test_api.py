@@ -16,7 +16,8 @@ Q = {"team": "t-1", "map": "FakeMap"}
 @pytest.fixture
 def client(fake_cache):
     scout = Scout(Store(fake_cache))
-    with TestClient(create_app(scout), base_url="http://127.0.0.1") as c:
+    with TestClient(create_app(scout), base_url="http://127.0.0.1",
+                    client=("127.0.0.1", 50000)) as c:
         yield c
     scout.store.close()
 
@@ -26,6 +27,16 @@ def test_picker_routes(client):
     assert client.get("/api/teams/t-1/maps").json()[0]["map"] == "FakeMap"
     assert len(client.get("/api/teams/t-1/series").json()) == 4
     assert client.get("/api/summary").json()["tables"]["rounds"] == 96 // 2
+
+
+def test_rejects_non_loopback_client(fake_cache):
+    scout = Scout(Store(fake_cache))
+    try:
+        with TestClient(create_app(scout), base_url="http://127.0.0.1",
+                        client=("198.51.100.12", 50000)) as remote:
+            assert remote.get("/health").status_code == 403
+    finally:
+        scout.store.close()
 
 
 def test_screens(client):
@@ -90,7 +101,8 @@ def test_validate_zones():
 def test_missing_cache_is_503(tmp_path, monkeypatch):
     monkeypatch.setenv("UTILITYLENS_CACHE_DIR", str(tmp_path))
     monkeypatch.setenv("STL_DATA_DIR", str(tmp_path / "none"))
-    with TestClient(create_app(Scout(Store(tmp_path / "missing.duckdb"))), base_url="http://127.0.0.1") as c:
+    with TestClient(create_app(Scout(Store(tmp_path / "missing.duckdb"))),
+                    base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as c:
         r = c.get("/api/teams")
     assert r.status_code == 503 and "make ingest" in r.json()["detail"]
 

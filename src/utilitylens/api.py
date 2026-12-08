@@ -1,8 +1,8 @@
 """FastAPI app, localhost only (Phase 4.1).
 
 Security posture (SECURITY.md):
-- Binds to loopback only; `serve()` refuses any other host (the data licence forbids
-  serving GRID data or derived aggregates to anyone else).
+- Enforces loopback-only client addresses at the app boundary; `serve()` also refuses
+  non-loopback binds (the data licence forbids serving data to anyone else).
 - TrustedHost allow-list blocks DNS-rebinding attacks from malicious web pages.
 - CORS allows only the local Vite dev server and no credentials. The one write route
   (PUT /api/zones/{map}) also checks the Origin and requires a JSON body, so a page on
@@ -125,7 +125,13 @@ def create_app(scout=None) -> FastAPI:
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
-        response = await call_next(request)
+        client = request.client
+        try:
+            loopback = client is not None and ipaddress.ip_address(client.host).is_loopback
+        except (TypeError, ValueError):
+            loopback = False
+        response = (await call_next(request) if loopback else
+                    JSONResponse({"detail": "loopback clients only"}, status_code=403))
         response.headers.update(SECURITY_HEADERS)
         path = request.url.path
         if path.startswith(("/docs", "/redoc")):

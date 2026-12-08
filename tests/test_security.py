@@ -67,7 +67,7 @@ def test_cache_dir_must_be_gitignored_location(monkeypatch, tmp_path):
 
 
 # --- API ------------------------------------------------------------------------------
-client = TestClient(app, base_url="http://127.0.0.1")
+client = TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
 
 
 def test_health_has_disclaimer_and_security_headers():
@@ -76,6 +76,11 @@ def test_health_has_disclaimer_and_security_headers():
     assert r.headers["x-content-type-options"] == "nosniff"
     assert r.headers["x-frame-options"] == "DENY"
     assert "default-src 'none'" in r.headers["content-security-policy"]
+
+
+def test_app_rejects_non_loopback_client():
+    remote = TestClient(app, base_url="http://127.0.0.1", client=("203.0.113.8", 50000))
+    assert remote.get("/health").status_code == 403
 
 
 def test_dns_rebinding_host_rejected():
@@ -171,7 +176,7 @@ FAKE_SECRETS = [
 
 @pytest.mark.parametrize("secret", FAKE_SECRETS)
 def test_guard_blocks_secrets_even_with_marker(secret):
-    assert guard.content_problem("# SYNTHETIC FIXTURE\nkey = " + secret)
+    assert guard.content_problem("# SYNTHETIC FIXTURE\nkey = " + secret, "tests/test_security.py")
 
 
 @pytest.mark.parametrize("path", [".env", "config/.env.local", "certs/server.pem", "notes/x.csv",

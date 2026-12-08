@@ -8,9 +8,9 @@ Usage:
   guard_no_data.py --stdin           check paths piped on stdin
   guard_no_data.py PATH [PATH ...]   check given paths (+ content if the file exists)
 
-Exit 1 with a message if anything looks like data or a secret. Files that legitimately
-contain synthetic GRID-shaped JSON must include the marker SYNTHETIC FIXTURE. The marker
-never excuses a secret.
+Exit 1 with a message if anything looks like data or a secret. Test Python files and this
+guard may use the SYNTHETIC FIXTURE marker for invented GRID-shaped JSON; it never excuses
+a secret.
 """
 
 from __future__ import annotations
@@ -27,6 +27,9 @@ BLOCKED_SUFFIXES = {
     # tabular / serialized extracts (derived datasets)
     ".csv", ".tsv", ".feather", ".arrow", ".pkl", ".pickle", ".h5", ".hdf5", ".xlsx",
     ".xls", ".joblib",
+    # reports and image exports
+    ".pdf", ".html", ".htm", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp",
+    ".tif", ".tiff", ".svg", ".ico", ".avif", ".heic", ".heif",
     # secrets
     ".pem", ".key", ".p12", ".pfx",
 }
@@ -36,6 +39,9 @@ BLOCKED_NAMES = {
     ".env", "id_rsa", "id_ed25519", "credentials.json", ".netrc", ".pypirc",
 }
 ALLOWED_NAMES = {".env.example"}
+ALLOWED_JSON_PATHS = {
+    ".claude/settings.json", "web/package.json", "web/package-lock.json", "web/tsconfig.json",
+}
 BLOCKED_DIRS = {"stl-hackathon-2026-grid-starter", ".cache", "meta", "data", "exports"}
 
 CONTENT_SIGNATURES = (
@@ -60,15 +66,23 @@ MARKER = "SYNTHETIC FIXTURE"
 
 def path_problem(path: str) -> str | None:
     p = PurePosixPath(path.replace("\\", "/"))
-    name = p.name.lower()
+    name = p.name.casefold()
+    normalized = p.as_posix().casefold()
     if name in ALLOWED_NAMES:
         return None
     if name in BLOCKED_NAMES or (name.startswith(".env.") and name not in ALLOWED_NAMES):
         return "secret file or copy of a GRID index/meta file"
-    if any(name.endswith(s) for s in BLOCKED_SUFFIXES):
-        return f"data- or secret-like file type '{p.suffix}'"
-    if any(part.lower() in BLOCKED_DIRS for part in p.parts[:-1]):
+    if any(part.casefold() in BLOCKED_DIRS for part in p.parts[:-1]):
         return "inside a data/cache directory"
+    if normalized == "web/index.html":
+        return None
+    if len(p.parts) == 3 and p.parts[0].casefold() == "docs" \
+            and p.parts[1].casefold() == "showcase" and p.suffix.casefold() == ".png":
+        return None
+    if name.endswith(".json") and normalized not in ALLOWED_JSON_PATHS:
+        return "file isn't on the JSON allow-list"
+    if any(name.endswith(suffix) for suffix in BLOCKED_SUFFIXES):
+        return f"data- or secret-like file type '{p.suffix or name}'"
     return None
 
 
@@ -79,11 +93,19 @@ def secret_problem(text: str) -> str | None:
     return None
 
 
-def content_problem(text: str) -> str | None:
+def _marker_allowed(path: str) -> bool:
+    p = PurePosixPath(path.replace("\\", "/"))
+    normalized = p.as_posix().casefold()
+    if len(p.parts) == 2 and p.parts[0].casefold() == "tests" and p.suffix.casefold() == ".py":
+        return True
+    return normalized == "scripts/guard_no_data.py"
+
+
+def content_problem(text: str, path: str) -> str | None:
     secret = secret_problem(text)
     if secret:
         return secret
-    if MARKER in text:
+    if MARKER in text and _marker_allowed(path):
         return None
     for sig in CONTENT_SIGNATURES:
         if sig in text:
@@ -91,10 +113,10 @@ def content_problem(text: str) -> str | None:
     return None
 
 
-def blob_problem(blob: bytes) -> str | None:
+def blob_problem(blob: bytes, path: str) -> str | None:
     if len(blob) > MAX_BYTES:
         return f"large file ({len(blob) // 1024} KB) — data dumps are not allowed"
-    return content_problem(blob.decode("utf-8", errors="ignore"))
+    return content_problem(blob.decode("utf-8", errors="ignore"), path)
 
 
 def _git(*args: str) -> str:
@@ -127,7 +149,7 @@ def check(paths: list[str], content: str | None = None) -> list[str]:
         if reason is None and content:
             blob = _staged_blob(path) if content == "staged" else _disk_blob(path)
             if blob is not None:
-                reason = blob_problem(blob)
+                reason = blob_problem(blob, path)
         if reason:
             problems.append(f"  {path}: {reason}")
     return problems

@@ -26,8 +26,7 @@ def _guard():
 
 
 def verdict(file_path: str, content: str | None = None, fragment: bool = False) -> str | None:
-    """fragment=True: `content` is an Edit snippet, so only secrets are checked (the
-    SYNTHETIC FIXTURE marker lives elsewhere in the file)."""
+    """fragment=True: `content` is an Edit snippet, so only secrets are checked."""
     if not file_path:
         return None
     m = re.match(r"^/([a-zA-Z])/(.*)$", file_path)
@@ -45,7 +44,7 @@ def verdict(file_path: str, content: str | None = None, fragment: bool = False) 
         return None  # gitignored cache is where derived data belongs
     reason = guard.path_problem(rel)
     if reason is None and content:
-        reason = guard.secret_problem(content) if fragment else guard.content_problem(content)
+        reason = guard.secret_problem(content) if fragment else guard.content_problem(content, rel)
     if reason:
         return f"Blocked write to {rel}: {reason} (AGENTS.md rule 1)."
     return None

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import duckdb
 import pytest
-from conftest import write_csv, write_zst_jsonl
+from conftest import write_csv, write_zst_jsonl, zst_compress
 
-from utilitylens import ingest
+from utilitylens import config, ingest
 
 T0 = "2030-01-01T00:00:{:06.3f}Z"
 
@@ -185,6 +185,74 @@ def test_invalid_series_id_is_rejected(root):
             ingest.ingest_series(con, "../escape", ingest.load_context())
     finally:
         con.close()
+
+
+def test_connect_rejects_repo_path_outside_cache(monkeypatch, tmp_path):
+    monkeypatch.setenv("STL_DATA_DIR", str(tmp_path / "fake-grid"))
+    outside_cache = config.REPO_ROOT / "docs" / "not-a-real-cache.duckdb"
+    monkeypatch.setattr(duckdb, "connect", lambda *_: pytest.fail("rejected paths must not be opened"))
+    with pytest.raises(ValueError, match="inside the repo"):
+        ingest.connect(outside_cache)
+
+
+def test_connect_rejects_grid_data_path(monkeypatch, tmp_path):
+    grid_dir = tmp_path / "fake-grid"
+    monkeypatch.setenv("STL_DATA_DIR", str(grid_dir))
+    monkeypatch.setattr(duckdb, "connect", lambda *_: pytest.fail("rejected paths must not be opened"))
+    with pytest.raises(ValueError, match="GRID data"):
+        ingest.connect(grid_dir / "derived.duckdb")
+    assert not (grid_dir / "derived.duckdb").exists()
+
+
+def test_connect_allows_external_temporary_path(tmp_path, monkeypatch):
+    monkeypatch.setenv("STL_DATA_DIR", str(tmp_path / "fake-grid"))
+    path = tmp_path / "temporary.duckdb"
+    con = ingest.connect(path)
+    try:
+        assert path.is_file()
+    finally:
+        con.close()
+
+
+def test_connect_allows_cache_path_under_repo_root(tmp_path, monkeypatch):
+    project = tmp_path / "project"
+    cache = project / ".cache"
+    cache.mkdir(parents=True)
+    monkeypatch.setattr(ingest, "REPO_ROOT", project)
+    monkeypatch.setenv("STL_DATA_DIR", str(tmp_path / "fake-grid"))
+    path = cache / "temporary.duckdb"
+    con = ingest.connect(path)
+    try:
+        assert path.is_file()
+    finally:
+        con.close()
+
+
+def test_ingest_preserves_feed_format_error_message(root):
+    feed_path = root / "val" / "events_900002_grid.jsonl.zst"
+    feed_path.write_bytes(zst_compress(b'{"synthetic":'))
+    con = ingest.connect()
+    try:
+        result = ingest.ingest_series(con, "900002", ingest.load_context(), force=True)
+    finally:
+        con.close()
+    assert result.error and result.error.startswith("FeedFormatError:")
+    assert "invalid JSON at column" in result.error
+    assert "synthetic" not in result.error
+
+
+def test_ingest_redacts_non_feed_exception_message(root, monkeypatch):
+    def fail_with_event_text(*args, **kwargs):
+        raise RuntimeError("synthetic event payload must not be printed")
+
+    monkeypatch.setattr(ingest, "parse_feed", fail_with_event_text)
+    con = ingest.connect()
+    try:
+        result = ingest.ingest_series(con, "900002", ingest.load_context(), force=True)
+    finally:
+        con.close()
+    assert result.error == "RuntimeError"
+    assert "synthetic event payload" not in ingest.summarize([result], 0)
 
 
 # --- CLI ------------------------------------------------------------------------------------

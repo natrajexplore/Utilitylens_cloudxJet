@@ -186,3 +186,17 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** (fill in)
 - **Time saved (estimate):** (fill in)
 - **Screenshot:** `docs/showcase/junie-1.3.png`
+
+### 2026-12-08 · Phase 2.6 · agent: Junie · IDE: PyCharm
+- **Goal:** close the selected data-containment and exception-redaction findings with synthetic regression tests.
+- **What the agent did:**
+  - Hardened artifact-path and marker checks in `scripts/guard_no_data.py`, including path-aware checking from `claude_write_guard.py`.
+  - Enforced loopback clients in `api.py` and validated explicit DuckDB paths and ingest error messages in `ingest.py`.
+  - Added synthetic tests for guard paths, client addresses, path confinement and safe ingest errors; all 325 tests and Ruff checks pass.
+  - Left finding 3 unchanged because it affects only Claude's edit hook; the commit guard still scans the whole file.
+  - Left finding 4 unchanged because an external cache folder is deliberate; a warning was added to `SECURITY.md`.
+  - Left finding 8 unchanged because `/docs` only loads page assets from a CDN; there is no sign that match data is sent.
+- **IDE features that helped:** —
+- **Human correction:** Chose which of the 8 findings to fix (1, 2, 5, 6, 7). A review with Claude Code then found that the new JSON allow-list let newly staged files through, so I sent it back to Junie for a fixed list and a regression test.
+- **Time saved (estimate):** (fill in)
+- **Screenshot:** `docs/showcase/junie-2.6.png`
