@@ -5,16 +5,16 @@
 [![ci](https://github.com/natrajexplore/Utilitylens_cloudxJet/actions/workflows/ci.yml/badge.svg)](https://github.com/natrajexplore/Utilitylens_cloudxJet/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)
-![Built with JetBrains](https://img.shields.io/badge/built%20with-PyCharm%20%C2%B7%20WebStorm%20%C2%B7%20DataGrip%20%C2%B7%20Air%20%C2%B7%20Junie-black.svg)
+![Built with JetBrains](https://img.shields.io/badge/built%20with-PyCharm%20%C2%B7%20Junie%20%C2%B7%20DataGrip-black.svg)
 ![Data stays local](https://img.shields.io/badge/data-stays%20on%20your%20laptop-orange.svg)
 
 UtilityLens is a VALORANT scouting tool for **pro and Game Changers coaching staff**.
 It turns GRID event feeds and the ability-position supplement into an opponent's
-recurring utility setups, the early "tells" that predict them, Operator tendencies and
+recurring utility setups, the early "tells" that go with them, Operator tendencies and
 a printable one-page dossier per map.
 
 Built for **Cloud9 x JetBrains: Sky's The Limit 2026**, Category 1 (VALORANT / Game
-Changers), with PyCharm, WebStorm, DataGrip, JetBrains Air (Claude Agent) and Junie.
+Changers), with PyCharm, Junie, DataGrip and Claude Code.
 How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
 > **Status: feature-complete, hardening.** The full coach workflow runs locally on real
@@ -67,8 +67,8 @@ Every screen answers one coaching question:
 |---|---|
 | **Utility Atlas** | Opponent smokes, flashes and mollies on a map drawn from the data, with a round-time slider and uncertainty halos around each *estimated* landing point |
 | **Setup fingerprints** | Named recurring setups: frequency, round win % with a confidence interval, timing band, sites hit |
-| **Early tells** | The earliest cast that predicts a setup, e.g. *"smoke Mid before 0:20 → B split 78% (n=9)"* |
-| **Operator profiler** | Hold-spot clusters, kill-angle lines, opening-duel record per player and side |
+| **Early tells** | The early casts that go with each setup, with how often and the sample size. They describe past rounds; they are not a forecast |
+| **Operator profiler** | Hold-spot clusters, kill-angle lines, opening-duel record per player, Operator rounds by side |
 | **What changed** | New and abandoned setups since a patch or over the last N series |
 | **Counter-plan cards** | Rule-based prompts, e.g. *"B smokes land 0:20–0:30 → have info utility ready by 0:18"* |
 | **Dossier** | One printable page per map (browser → Save as PDF) |
@@ -82,7 +82,7 @@ Every screen answers one coaching question:
    Map-targeted abilities never get a fake point.
 2. **Setup fingerprints + tells.** Each round becomes a bag of `kind@zone@time` tokens.
    Rounds are clustered by Jaccard distance into setups, and early tokens are ranked
-   by how well they predict a setup: P(setup | token), lift over the base rate, and a
+   by how closely they go with a setup: P(setup | token), lift over the base rate, and a
    Wilson score interval. Anything with n < 3 is hidden.
 3. **IP-safe maps drawn from the data.** No Riot minimaps. Each map's outline is rebuilt
    from player-position density, so all the art is our own.
@@ -197,7 +197,8 @@ supplement fields the landing model uses. One limit worth knowing for the demo: 
 | **Ability catalogue:** 111 abilities (100 % of ids in the data), throw method + utility kind, validated loader | ✅ built + tested (throw speeds await calibration) |
 | Security controls (guards, hooks, CI, API hardening) | ✅ built + tested |
 | **`make ingest` → DuckDB:** incremental, one transaction per series, progress + summary | ✅ built + tested (one team's season: 19 series in 90 s) |
-| Junie review passes (2.6, 3.6), DataGrip sanity check | 🚧 human/Junie tasks |
+| Junie tasks: feed tests (1.3), data-safety review (2.6), property tests (3.6) | ✅ done |
+| DataGrip sanity check of the cache | 🚧 in progress |
 
 **382 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
 On real feeds the parser takes about 1–5 s per series. Smoke-test checks (counts only):
@@ -247,7 +248,7 @@ cd web && npm ci && npm run build && cd ..
 | Step | Time |
 |---|---|
 | venv + `pip install -e ".[dev]"` | 2 min 40 s |
-| Tests (276) | 28 s |
+| Tests (382, re-measured Dec 25) | 30 s |
 | Ingest, 7 series (364 rounds) | 42 s (5.8 s per series); a full season of 19 series: 90 s |
 | Web build (`npm ci` + build) | 15 s |
 | First screen (Utility Atlas) | 1.4 s; other screens < 0.1 s; 4-map dossier 1.0 s |
@@ -309,10 +310,9 @@ web/               TypeScript + Vite + Canvas UI: atlas, setups, Operator, what 
 
 | Tool | Role |
 |---|---|
-| **PyCharm + JetBrains Air (Claude Agent)** | Ingest pipeline, landing model, analytics |
-| **Junie** | Unit tests, refactors, data-leak review passes |
-| **WebStorm + Air** | TypeScript/Canvas UI, dossier print view |
-| **DataGrip** | Exploring the local DuckDB cache, checking aggregates |
+| **PyCharm + Junie** | Feed-session, rollback and property tests; data-safety review and fixes |
+| **DataGrip** | Checking row counts and joins in the local DuckDB cache |
+| **Claude Code** | Ingest pipeline, landing model, analytics, API, web app |
 | **AGENTS.md / CLAUDE.md / .junie/guidelines.md** | One rulebook (data licence, Riot policy, engineering rules) shared by every agent |
 
 Both agents work under the same guard hooks. The story of teaching agents a data
@@ -323,9 +323,9 @@ licence is in [AI_SHOWCASE.md](AI_SHOWCASE.md).
 | Phase | Dates (2026–27) | Scope | State |
 |---|---|---|---|
 | S · Security | Dec 6 | Fail-closed guards, hooks, CI, API hardening | ✅ |
-| 1 · Learn the data | Dec 6–10 | Value-free probe, assumptions log, index | ✅ (1.3 Junie tests pending) |
-| 2 · Ingest | Dec 10–15 | Feed parser ✅ · casts join ✅ · catalogue ✅ · landing v1 ✅ · `make ingest` ✅ | ✅ (2.6 Junie review pending) |
-| 3 · Analytics | Dec 15–21 | Silhouette ✅ · setups + tells tuned ✅ · Operator ✅ · drift ✅ · counters ✅ | ✅ (3.6 Junie tests pending) |
+| 1 · Learn the data | Dec 6–10 | Value-free probe, assumptions log, index | ✅ |
+| 2 · Ingest | Dec 10–15 | Feed parser ✅ · casts join ✅ · catalogue ✅ · landing v1 ✅ · `make ingest` ✅ | ✅ (DataGrip check in progress) |
+| 3 · Analytics | Dec 15–21 | Silhouette ✅ · setups + tells tuned ✅ · Operator ✅ · drift ✅ · counters ✅ | ✅ |
 | 4 · API + UI | Dec 21–29 | FastAPI endpoints ✅ · Canvas atlas ✅ · zone editor ✅ · dossier ✅ | ✅ |
 | 5 · Hardening | Dec 29–Jan 4 | Fresh-folder test ✅ · timings ✅ · compliance audit ✅ · edge cases ✅ | ✅ (IDE evidence + screenshots: human) |
 | 6–7 · Story + submit | Jan 4–11 | Demo video, methodology, Devpost | ⏳ |

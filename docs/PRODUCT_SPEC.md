@@ -14,7 +14,7 @@ who won a duel, not "their controller smokes this spot 20 seconds in, and when t
 happens they hit B 3 times out of 4".
 
 **Promise:** pick an opponent and a map and get their recurring utility setups, the
-early "tells" that predict them, their Operator habits and a one-page dossier, in
+early "tells" that go with them, their Operator habits and a one-page dossier, in
 minutes. Every number shows its sample size.
 
 ## 2. Why this is novel (for the "Quality of the Idea" criterion)
@@ -22,8 +22,8 @@ minutes. Every number shows its sample size.
    velocity are turned into *estimated landing points* through an ability-aware
    throw model, labelled as estimates, instead of plotting where the player stood.
 2. **Setup fingerprints + tells.** Rounds are clustered by their utility "bag" (what,
-   where, when) into named setups. For each setup we find the earliest cast that
-   predicts it, e.g. "when zone X is smoked before 0:15 they execute B 78% (n=9)".
+   where, when) into named setups. For each setup we find the early casts
+   that go with it, e.g. "when zone X is smoked before 0:15 they execute B 78% (n=9)".
 3. **IP-safe maps drawn from the data.** No Riot minimap images: each map's outline is
    rebuilt from the density of player positions, so the art is our own.
 4. **What changed.** Recent series are compared with the baseline (patch-aware) to

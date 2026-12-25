@@ -104,6 +104,9 @@ given to Junie so the AI showcase shows both agents.
 - [x] Performance: ingest + first screen timings recorded in README.
 - [ ] `/compliance-audit` → fix every finding.
       *(Dec 7: audit run. Open, human: `.idea/`/`.air/` evidence, showcase screenshots, AI_SHOWCASE blanks, VOD spot-check)*
+- [ ] One real Claude Agent session in **JetBrains Air** + screenshot. Only then name Air
+      (and WebStorm, if used) in README, Devpost and AI_SHOWCASE; removed Dec 25 for lack
+      of evidence.
 - [x] Edge cases: team with GC-only data, low-rate series, invalid sessions, missing
       supplement.
 

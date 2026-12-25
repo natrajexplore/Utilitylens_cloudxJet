@@ -6,7 +6,7 @@
 3. A setup = a cluster with n >= min_n → share, round win % (Wilson CI), timing band,
    sites hit, and its signature tokens.
 4. Tells: early, time-free tokens `kind@zone` seen before the cutoff (default 0:20) that
-   predict a setup: P(setup | token), lift over the base rate, Wilson CI. Hidden if n < 3.
+   go with a setup: P(setup | token), lift over the base rate, Wilson CI. Hidden if n < 3.
 
 Pure functions over plain dataclasses: no DuckDB, no GRID schema, fully unit-testable.
 """

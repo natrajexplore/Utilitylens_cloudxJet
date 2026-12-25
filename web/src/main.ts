@@ -114,7 +114,7 @@ function render(): void {
   if (!state.team) {
     main.append(h("section", { class: "empty" },
       h("h2", {}, "Pick an opponent"),
-      h("p", {}, "Choose a team and a map. UtilityLens shows where their utility lands, the setups it adds up to, the early tells that predict them, their Operator habits and what changed recently.")));
+      h("p", {}, "Choose a team and a map. UtilityLens shows where their utility lands, the setups it adds up to, the early tells that go with them, their Operator habits and what changed recently.")));
     return;
   }
   if (!state.map && state.view !== "dossier") {

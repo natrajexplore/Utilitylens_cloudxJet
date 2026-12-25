@@ -1,5 +1,5 @@
 // Setups & tells (M4): recurring utility setups with n, win % (Wilson CI), timing band
-// and inferred site; the early cues that predict them. Click a setup to see its utility.
+// and inferred site; the early cues that go with them. Click a setup to see its utility.
 
 import { api, type Atlas, type SetupInfo, type Setups } from "../api";
 import { haloAlphaFor, MapView } from "../mapview";
@@ -70,7 +70,7 @@ function sideColumn(side: string, r: Setups, onPick: (s: SetupInfo) => void): HT
   if (r.n_rare_rounds) col.append(h("p", { class: "muted small" }, `${r.n_rare_rounds} rounds belong to one-off setups (n < 3, hidden).`));
   col.append(h("h3", {}, "Early tells (before 0:20)"));
   col.append(h("p", { class: "muted small" }, "How often rounds with this cue belonged to the setup, in the rounds analysed. The cue is part of the setup, so read it as a description, not a tested forecast."));
-  if (!r.tells.length) col.append(h("p", { class: "muted small" }, "No early cue predicts a setup with n ≥ 3."));
+  if (!r.tells.length) col.append(h("p", { class: "muted small" }, "No early cue with n ≥ 3 goes with a setup."));
   for (const t of r.tells) {
     col.append(h("div", { class: "tell" },
       h("div", {}, t.text),

@@ -28,7 +28,7 @@
                              ▼
       store.py (read-only SQL) → scout.py (one function per screen)
                              ▼
-      FastAPI (localhost:8000)  →  web/ (TypeScript + Vite + Canvas, WebStorm)
+      FastAPI (localhost:8000)  →  web/ (TypeScript + Vite + Canvas)
                                      └── /dossier print view
 ```
 

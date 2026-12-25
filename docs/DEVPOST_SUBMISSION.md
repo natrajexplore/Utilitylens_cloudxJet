@@ -3,8 +3,8 @@
 **Project name:** UtilityLens
 **Tagline:** See the opponent's utility before they throw it. VALORANT scouting for VCT and Game Changers coaches.
 **Category:** Category 1 (VAL/GC): VALORANT Tactical Scouting, Utility Placement & Operator Profiler
-**Bonus:** Best AI-Powered Workflow Story → `https://github.com/<you>/utilitylens/blob/main/AI_SHOWCASE.md`
-**Repo:** `https://github.com/<you>/utilitylens` (MIT)
+**Bonus:** Best AI-Powered Workflow Story → `https://github.com/natrajexplore/Utilitylens_cloudxJet/blob/main/AI_SHOWCASE.md`
+**Repo:** `https://github.com/natrajexplore/Utilitylens_cloudxJet` (MIT)
 **Video:** `https://youtu.be/<id>`
 **Judge build:** repo README → "Run it locally" (data licence prevents a public hosted demo; see note)
 
@@ -17,17 +17,17 @@ and what comes next?" directly.
 - **Utility Atlas:** estimated landing points of smokes, flashes and mollies on a
   data-drawn map with a round-time slider and confidence halos.
 - **Setup fingerprints and tells:** recurring setups with frequency, win % and the early
-  cast that predicts them.
-- **Operator profiler:** hold spots, angle lines, opening duels by side.
+  casts that go with them.
+- **Operator profiler:** hold spots, angle lines, opening duels, Operator rounds by side.
 - **What changed:** new or abandoned setups since a patch.
 - **Dossier:** printable one-page brief per map.
 Works for VCT and Game Changers teams alike.
 
 ## How we built it (JetBrains tools)
-- **PyCharm** for the Python ingest and analytics, with **Claude Agent in JetBrains Air**
-  doing most of the implementation and every diff reviewed in the IDE.
-- **Junie** for unit tests, refactors and data-leak review passes.
-- **WebStorm** for the TypeScript + Canvas UI. **DataGrip** to explore the DuckDB cache.
+- **PyCharm** with **Junie** for the feed-session, rollback and property tests, and for a
+  data-safety review that found and fixed real gaps.
+- **DataGrip** to check row counts and joins in the local DuckDB cache.
+- **Claude Code** for most of the implementation: ingest, analytics, API and web app.
 - One rulebook (`AGENTS.md`, `CLAUDE.md`, `.junie/guidelines.md`) plus hooks that block
   data from entering git. `.idea/` and `.junie/` are committed as evidence.
 - GRID data: VALORANT feeds + ability supplement + meta tables.

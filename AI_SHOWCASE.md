@@ -5,21 +5,21 @@
 > project. Fill the sections as you go; the session log is filled by `/log-ai-session`.
 
 ## TL;DR (write last, 4–5 lines)
-- Built a ___-line Python + TypeScript scouting tool in ___ weeks, solo, with a day job.
-- Claude Agent in **JetBrains Air** did ___; **Junie** did ___; I reviewed every diff in the IDE.
+- Built a ~5,300-line Python + TypeScript scouting tool (plus ~2,900 lines of tests) in ___ weeks, solo, with a day job.
+- **Junie** in PyCharm wrote the feed-session and property tests and ran the data-safety review;
+  **Claude Code** did most of the implementation. How I reviewed the diffs: ___.
 - Biggest win: ___. Biggest correction I had to make: ___.
 
 ## The setup
 | Tool | Used for |
 |---|---|
-| PyCharm + Air (Claude Agent) | ingest pipeline, landing model, analytics |
-| Junie | unit tests, refactors, data-leak review passes |
-| WebStorm + Air | TypeScript/Canvas UI, dossier print view |
+| PyCharm + Junie | feed-session, rollback and property tests; data-safety review and fixes |
+| Claude Code | ingest pipeline, landing model, analytics, API, web app |
 | DataGrip | exploring the local DuckDB cache, checking aggregates |
 | AGENTS.md / CLAUDE.md / .junie/guidelines.md | one rulebook shared by both agents |
 | Guard hooks | Claude Code PreToolUse hook + git pre-commit hook that block data leaks |
 
-Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessions.png`
+Screenshot: Junie's data-safety review in PyCharm → `docs/showcase/junie-2.6.png`
 
 ## Three stories worth telling (judges remember stories)
 1. **Teaching agents a licence.** The GRID data must never enter git. How AGENTS.md +
@@ -212,3 +212,15 @@ Screenshot: Air agent panel with parallel sessions → `docs/showcase/air-sessio
 - **Human correction:** (fill in)
 - **Time saved (estimate):** (fill in)
 - **Screenshot:** `docs/showcase/junie-3.6.png`
+
+### 2026-12-25 · Phase 5 (compliance audit) · agent: Claude Code (Opus 5.6) · IDE: (fill in)
+- **Goal:** audit the repo against the hackathon rules and make every public claim match the evidence.
+- **What the agent did:**
+  - Data guard clean on all tracked files and on every path in history; web app builds from a fresh clone.
+  - Removed Air and WebStorm from the README, Devpost draft and this file, because the repo had no evidence of either.
+  - Reworded "tells predict setups" to "go with" in the app and docs, to match METHODOLOGY; corrected the Operator claim (duels are not split by side) and stale README status rows.
+  - 382 tests, lint and the web build pass.
+- **IDE features that helped:** —
+- **Human correction:** (fill in)
+- **Time saved (estimate):** (fill in)
+- **Screenshot:** —
