@@ -91,6 +91,7 @@ class RoundBag:
     cast_times: tuple[float, ...]
     won: bool | None = None
     site: str | None = None
+    casts: tuple[Cast, ...] = ()  # in time order, for the video check list
 
 
 def build_round(
@@ -110,6 +111,7 @@ def build_round(
         cast_times=tuple(c.t_round_s for c in cs),
         won=won,
         site=site or None,
+        casts=tuple(cs),
     )
 
 

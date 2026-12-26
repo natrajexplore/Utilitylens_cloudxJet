@@ -51,10 +51,14 @@ is no random baseline yet; and the cache behind it holds one team's season, so m
 map-sides are that team or its opponents.
 
 ## Validation
-- Unit tests on synthetic data for every analytics function (382 tests in all).
+- Unit tests on synthetic data for every analytics function (384 tests in all).
 - Landing calibration error on damaging projectiles: 6.6–10.3 m median per ability
   on held-out series, vs 15–25 m when plotting the caster (1,722 cast→damage pairs, 80 series).
 - Spot-check against VODs: **not done yet** (TODO, human): ___ / ___ setups matched.
+  Rules fixed before checking: take the 5 largest setups of one team and map, and the 2
+  newest rounds of each that have a public video. A round matches if the listed smokes and
+  mollies are seen within 3 s of the listed clock, in the named part of the map. A setup
+  matches if both rounds do. Misses are counted, not swapped for other rounds.
 - Ingest time for one team's season: 1.5 min on a laptop (19 series).
 - Operator rounds: 107 of 118 Operator kills (91%) match an Operator in the round loadout.
 

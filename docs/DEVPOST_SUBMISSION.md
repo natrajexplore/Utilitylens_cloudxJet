@@ -44,7 +44,7 @@ rather than faking.
 - The whole coach workflow runs locally, for VCT and Game Changers teams alike.
 
 ## What we learned
-Test guesses against the data before building on them: 7 of 29 logged assumptions were
+Test guesses against the data before building on them: 7 of 30 logged assumptions were
 wrong, including the ballistic throw model and our first clustering settings, which found
 no setups at all. (Add your own lesson here.)
 

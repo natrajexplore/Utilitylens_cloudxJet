@@ -1,9 +1,9 @@
 // Setups & tells (M4): recurring utility setups with n, win % (Wilson CI), timing band
 // and inferred site; the early cues that go with them. Click a setup to see its utility.
 
-import { api, type Atlas, type SetupInfo, type Setups } from "../api";
+import { api, type Atlas, type SetupInfo, type Setups, type VideoRound } from "../api";
 import { haloAlphaFor, MapView } from "../mapview";
-import { ci, clear, h, loading, nBadge, pct } from "../util";
+import { ci, clear, h, loading, nBadge, pct, swatch } from "../util";
 import type { ViewCtx } from "./types";
 
 const SETUP_HORIZON_S = 45;
@@ -19,18 +19,21 @@ export async function renderSetups(root: HTMLElement, ctx: ViewCtx): Promise<voi
   clear(root);
 
   const caption = h("p", { class: "muted small" }, "Select a setup to draw its utility (casts up to 0:45).");
+  const video = h("div", { class: "video-rounds" });
   const draw = (s: SetupInfo | null) => {
+    clear(video);
     view.drawBase();
     view.drawSites(atlas.sites);
     if (!s) return;
     const keys = new Set(s.round_keys);
     drawRounds(view, atlas, keys);
     caption.textContent = `${s.name}: utility from its ${s.n} rounds (estimates; halo = uncertainty).`;
+    if (s.rounds?.length) video.append(...videoList(s.rounds));
   };
 
   const lists = h("div", { class: "setup-cols" });
   sides.forEach((side, i) => lists.append(sideColumn(side, results[i], draw)));
-  root.append(h("section", { class: "split two" }, lists, h("div", { class: "canvas-wrap sticky" }, view.canvas, caption)));
+  root.append(h("section", { class: "split two" }, lists, h("div", { class: "canvas-wrap sticky" }, view.canvas, caption, video)));
   draw(results.flatMap((r) => r.setups)[0] ?? null);
 }
 
@@ -41,6 +44,19 @@ function drawRounds(view: MapView, atlas: Atlas, keys: Set<string>): void {
     if (p.x !== null && p.y !== null) view.drawEstimate(p.x, p.y, p.kind, p.halo_cm, 1, ha);
     else view.drawUnknown(p.cast_x, p.cast_y, p.kind);
   }
+}
+
+/** The setup's rounds as a checklist for match video: which match, which round, what to look for. */
+function videoList(rounds: VideoRound[]): HTMLElement[] {
+  return [
+    h("h3", {}, "Rounds to check on video"),
+    h("p", { class: "muted small" }, "Newest first. Clock = the countdown on the broadcast (from 1:40). In round 7, the two scores add up to 6."),
+    h("ol", { class: "small" }, ...rounds.map((r) => h("li", {},
+      h("div", {}, h("strong", {}, `Round ${r.round_no ?? "?"}`), ` vs ${r.opponent ?? "unknown"} · ${r.date || "no date"}`,
+        r.won === null ? "" : r.won ? " · won" : " · lost", r.site ? ` · plant ${r.site} (inferred)` : ""),
+      h("div", { class: "tokens" }, ...r.utility.map((u) =>
+        h("span", { class: "token" }, swatch(u.kind), `${u.clock} ${u.kind} ${u.zone}`)))))),
+  ];
 }
 
 function sideColumn(side: string, r: Setups, onPick: (s: SetupInfo) => void): HTMLElement {

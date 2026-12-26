@@ -38,3 +38,11 @@ def fmt_clock(seconds: float) -> str:
     """Round time as m:ss (coaches read round timers, not seconds)."""
     s = max(0, round(seconds))
     return f"{s // 60}:{s % 60:02d}"
+
+
+ACTION_PHASE_S = 100  # VERIFY: A30, the broadcast round clock counts down from 1:40
+
+
+def fmt_broadcast_clock(seconds: float) -> str:
+    """Round time as the countdown a viewer sees; buy-phase casts read "buy"."""
+    return "buy" if seconds < 0 else fmt_clock(ACTION_PHASE_S - seconds)

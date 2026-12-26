@@ -19,10 +19,15 @@ export interface Atlas {
   n_rounds: number; n_low_rate_rounds: number; points: AtlasPoint[];
   counts: Record<string, number>; unplaced: Record<string, number>; note: string; sites: SiteInfo[];
 }
+export interface VideoRound {
+  date: string; event: string | null; opponent: string | null; game: string; round_no: number | null;
+  won: boolean | null; site: string | null; utility: { clock: string; kind: string; zone: string }[];
+}
 export interface SetupInfo {
   id: string; name: string; n: number; share: number; win_rate: number | null;
   win_ci: [number, number] | null; wins: number; decided: number; timing: [string, string] | null;
   sites: Record<string, number>; signature: string[]; round_keys: string[];
+  rounds?: VideoRound[]; // /api/setups only, not the dossier
 }
 export interface TellInfo {
   setup_id: string; setup: string; cue: string; text: string; p: number; ci: [number, number];

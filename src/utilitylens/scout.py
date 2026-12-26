@@ -34,7 +34,7 @@ from .setups import (
     zone_for,
 )
 from .sites import Site, assign_site, infer_sites
-from .stats import fmt_clock
+from .stats import fmt_broadcast_clock, fmt_clock
 from .store import RoundRow, Store
 
 ESTIMATE_NOTE = "Landing points are estimates (ability-aware model); halo size = uncertainty."
@@ -233,10 +233,32 @@ class Scout:
 
     def setups(self, team: str, map_name: str, side: str | None = None,
                threshold: float = DEFAULT_THRESHOLD) -> dict:
-        fp, _bags, rows, _ = self.named_fingerprint(team, map_name, side, threshold)
-        return {"team": team, "map": map_name, "side": side, **fingerprint_json(fp),
+        fp, bags, rows, _ = self.named_fingerprint(team, map_name, side, threshold)
+        out = fingerprint_json(fp)
+        for s in out["setups"]:
+            s["rounds"] = self.video_rounds(team, map_name, s["round_keys"], bags, rows)
+        return {"team": team, "map": map_name, "side": side, **out,
                 "n_low_rate_rounds": sum(1 for r in rows if r.low_rate),
                 "threshold": threshold}
+
+    def video_rounds(self, team: str, map_name: str, keys: Iterable[str],
+                     bags: list[RoundBag], rows: list[RoundRow]) -> list[dict]:
+        """Where to find these rounds on video, newest match first, with what to look for."""
+        lab = self.labeler(map_name)
+        meta = {s["series_id"]: s for s in self.series(team)}
+        by_key = {b.round_key: (b, r) for b, r in zip(bags, rows, strict=True)}
+        out = []
+        for b, r in (by_key[k] for k in keys):
+            m = meta.get(r.series_id, {})
+            out.append({
+                "date": (r.scheduled_start or "")[:10], "event": m.get("event"),
+                "opponent": m.get("opponent"), "game": r.game_id, "round_no": r.round_no,
+                "won": r.won, "site": b.site,
+                "utility": [{"clock": fmt_broadcast_clock(c.t_round_s), "kind": c.kind,
+                             "zone": lab.zone(c.zone)} for c in b.casts]})
+        out.sort(key=lambda x: x["round_no"] or 0)
+        out.sort(key=lambda x: (x["date"], x["game"]), reverse=True)
+        return out
 
     def profiles(self, team: str, map_name: str) -> list[PlayerProfile]:
         rows = {r.key: r for r in self._rounds(team, map_name)}

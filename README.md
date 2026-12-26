@@ -19,7 +19,7 @@ How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
 > **Status: feature-complete, hardening.** The full coach workflow runs locally on real
 > data: ingest → DuckDB cache → analytics → API → web app → printable dossier
-> (382 tests, all synthetic). Demo video and submission come next. See
+> (384 tests, all synthetic). Demo video and submission come next. See
 > [What works today](#what-works-today) and the [roadmap](#roadmap).
 
 **Contents:**
@@ -40,7 +40,7 @@ How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 | If you want to see… | Open |
 |---|---|
 | How agents were taught a data licence | [AGENTS.md](AGENTS.md) → [scripts/claude_bash_guard.py](scripts/claude_bash_guard.py) → [AI_SHOWCASE.md](AI_SHOWCASE.md) |
-| The "probe before you code" discipline | [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md): 29 assumptions, 7 proven **wrong** by probing or held-out tests before any result relied on them |
+| The "probe before you code" discipline | [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md): 30 assumptions, 7 proven **wrong** by probing or held-out tests before any result relied on them |
 | The analytics idea | [src/utilitylens/setups.py](src/utilitylens/setups.py) (fingerprints + tells) and [src/utilitylens/landing.py](src/utilitylens/landing.py) (throw model) |
 | Real-data parsing | [src/utilitylens/feed.py](src/utilitylens/feed.py) + [tests/test_feed.py](tests/test_feed.py) |
 | Tuning on real data, and its limits | [docs/METHODOLOGY.md](docs/METHODOLOGY.md) → "Tuning the setup clustering" + [scripts/tune_setups.py](scripts/tune_setups.py) |
@@ -66,7 +66,7 @@ Every screen answers one coaching question:
 | Feature | What it shows |
 |---|---|
 | **Utility Atlas** | Opponent smokes, flashes and mollies on a map drawn from the data, with a round-time slider and uncertainty halos around each *estimated* landing point |
-| **Setup fingerprints** | Named recurring setups: frequency, round win % with a confidence interval, timing band, sites hit |
+| **Setup fingerprints** | Named recurring setups: frequency, round win % with a confidence interval, timing band, sites hit, and the exact rounds to check on video |
 | **Early tells** | The early casts that go with each setup, with how often and the sample size. They describe past rounds; they are not a forecast |
 | **Operator profiler** | Hold-spot clusters, kill-angle lines, opening-duel record per player, Operator rounds by side |
 | **What changed** | New and abandoned setups since a patch or over the last N series |
@@ -200,7 +200,7 @@ supplement fields the landing model uses. One limit worth knowing for the demo: 
 | Junie tasks: feed tests (1.3), data-safety review (2.6), property tests (3.6) | ✅ done |
 | DataGrip sanity check of the cache | 🚧 in progress |
 
-**382 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
+**384 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
 On real feeds the parser takes about 1–5 s per series. Smoke-test checks (counts only):
 every round has a winner and both sides, 100% of kills have positions, and 94–98% have
 a weapon (the rest are ability kills).
@@ -238,7 +238,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -e ".[dev]"
 cp .env.example .env                         # edit STL_DATA_DIR if the data is elsewhere
 sh scripts/install_git_hooks.sh              # optional for judges: data-leak guard hooks
-.venv/Scripts/python -m pytest -q            # 382 synthetic tests
+.venv/Scripts/python -m pytest -q            # 384 synthetic tests
 .venv/Scripts/python -m utilitylens.ingest --team "<team name or id>" --since 2025-06-01
 cd web && npm ci && npm run build && cd ..
 .venv/Scripts/python -m utilitylens.api      # http://127.0.0.1:8000
@@ -248,7 +248,7 @@ cd web && npm ci && npm run build && cd ..
 | Step | Time |
 |---|---|
 | venv + `pip install -e ".[dev]"` | 2 min 40 s |
-| Tests (382, re-measured Dec 25) | 30 s |
+| Tests (382 on Dec 25; now 384) | 30 s |
 | Ingest, 7 series (364 rounds) | 42 s (5.8 s per series); a full season of 19 series: 90 s |
 | Web build (`npm ci` + build) | 15 s |
 | First screen (Utility Atlas) | 1.4 s; other screens < 0.1 s; 4-map dossier 1.0 s |

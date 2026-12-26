@@ -99,6 +99,13 @@ button.card:hover { border-color: var(--accent); }
 .token { font-size: 11px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
 .tell { border-left: 3px solid var(--accent-2); padding: 4px 10px; background: var(--panel); border-radius: 0 6px 6px 0; }
 .holds { margin: 6px 0 0; padding-left: 20px; }
+/* The map stays in view; only the round list scrolls. */
+.canvas-wrap.sticky { max-height: calc(100vh - 24px); }
+.canvas-wrap.sticky > * { flex: none; }
+.canvas-wrap.sticky > .video-rounds { flex: 0 1 auto; min-height: 180px; max-width: 520px; overflow-y: auto; }
+.video-rounds h3 { margin-top: 0; }
+.video-rounds ol { margin: 6px 0 0; padding-left: 28px; }
+.video-rounds li { margin-bottom: 8px; }
 
 .change { padding: 6px 10px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
 .badge { display: inline-block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; border-radius: 4px; padding: 1px 6px; margin-right: 8px; background: var(--panel-2); color: var(--muted); }

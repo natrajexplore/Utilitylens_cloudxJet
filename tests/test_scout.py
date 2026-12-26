@@ -4,6 +4,7 @@ from __future__ import annotations
 import pytest
 
 from utilitylens.scout import Scout, halo_cm
+from utilitylens.stats import fmt_broadcast_clock
 from utilitylens.store import CacheMissing, Store
 
 
@@ -51,6 +52,26 @@ def test_setups_find_both_scripted_executes(scout):
     west = next(x for x in s["setups"] if "W site" in x["sites"])
     assert west["win_rate"] == 1.0 and west["timing"][0] == "0:10"
     assert any("W site" in t["setup"] or "E site" in t["setup"] for t in s["tells"])
+
+
+def test_setups_list_the_rounds_to_check_on_video(scout):
+    s = scout.setups("t-1", "FakeMap", "attacker")
+    for x in s["setups"]:
+        assert len(x["rounds"]) == x["n"]
+        assert [r["date"] for r in x["rounds"]] == sorted((r["date"] for r in x["rounds"]), reverse=True)
+    west = next(x for x in s["setups"] if "W site" in x["sites"])
+    first = west["rounds"][0]
+    assert first["opponent"] == "t-2" and first["event"] == "Fake Cup"
+    assert first["won"] is True and first["site"] == "W site" and first["round_no"] % 2 == 0
+    assert {"clock": "1:30", "kind": "smoke", "zone": "W site"} in first["utility"]  # cast at 0:10
+    same_match = [r["round_no"] for r in west["rounds"] if r["game"] == first["game"]]
+    assert same_match == sorted(same_match)
+    # the dossier stays a one-page summary
+    assert "rounds" not in scout.dossier("t-1")["pages"][0]["sides"]["attacker"]["setups"][0]
+
+
+def test_broadcast_clock_counts_down():
+    assert [fmt_broadcast_clock(t) for t in (-3, 0, 10, 45)] == ["buy", "1:40", "1:30", "0:55"]
 
 
 def test_operator_profile(scout):

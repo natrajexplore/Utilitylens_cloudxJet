@@ -224,3 +224,14 @@ Screenshot: Junie's data-safety review in PyCharm → `docs/showcase/junie-2.6.p
 - **Human correction:** (fill in)
 - **Time saved (estimate):** (fill in)
 - **Screenshot:** —
+
+### 2026-12-26 · Phase 5 (video check list) · agent: Claude Code (Opus 5.6) · IDE: (fill in)
+- **Goal:** make the VOD spot-check possible; the setups screen showed how many rounds a setup had, but not which ones.
+- **What the agent did:**
+  - Each setup now lists its rounds: opponent, date, round number, result and utility on the broadcast clock (A30, still to confirm on video).
+  - Wrote the matching rules into METHODOLOGY before any video was checked, so misses can't be explained away later.
+  - Checked the screen in a browser on an invented cache; the round list now scrolls while the map stays in view. Tests 382 → 384.
+- **IDE features that helped:** —
+- **Human correction:** (fill in)
+- **Time saved (estimate):** (fill in)
+- **Screenshot:** —
