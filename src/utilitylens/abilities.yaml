@@ -17,6 +17,9 @@
 # `calibrated`: those 8 damaging projectiles were fitted to damage events in Phase 2.4
 # (heading + fitted distance beat the ballistic arc on held-out series; ASSUMPTIONS A8). Ultimates missing here never
 # appear as casts in the supplement.
+#
+# The `calibrated` distances are not covered by MIT; provided for hackathon demonstration
+# only under Section 4(b) of the data licence (see NOTICE.md).
 
 
 # --- astra ---

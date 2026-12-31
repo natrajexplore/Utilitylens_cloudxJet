@@ -235,3 +235,14 @@ Screenshot: Junie's data-safety review in PyCharm → `docs/showcase/junie-2.6.p
 - **Human correction:** (fill in)
 - **Time saved (estimate):** (fill in)
 - **Screenshot:** —
+
+### 2026-12-31 · Phase 0 (organiser questions) · agent: Claude Code (Opus 5.6) · IDE: terminal
+- **Goal:** get written answers to the four open rules questions.
+- **What the agent did:**
+  - Searched the organiser's Discord replies in the browser; three questions were already answered, so only the JetBrains-tools question was posted.
+  - Reworded that question first: the draft named Air and WebStorm, which the repo has no evidence of.
+  - Recorded the answers with links in `docs/DISCORD_QUESTIONS.md`, and added `NOTICE.md` so values fitted to the data are not offered under MIT.
+- **IDE features that helped:** —
+- **Human correction:** (fill in)
+- **Time saved (estimate):** (fill in)
+- **Screenshot:** —

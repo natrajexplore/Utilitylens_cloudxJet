@@ -366,6 +366,10 @@ a tendency. We'd rather show nothing than mislead a coach.
 
 [MIT](LICENSE) © 2026 Nataraj Angappan
 
+MIT covers this project's original code and documentation only, not the GRID data. Values
+fitted to or computed from the data are **not covered by MIT; provided for hackathon
+demonstration only under Section 4(b)** of the data licence. [NOTICE.md](NOTICE.md) lists them.
+
 ## Legal
 
 UtilityLens isn't endorsed by Riot Games and doesn't reflect the views or opinions of

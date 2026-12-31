@@ -19,7 +19,8 @@ given to Junie so the AI showcase shows both agents.
 - [ ] Create **public** GitHub repo `utilitylens`, push this kit, confirm "MIT license"
       shows in the About sidebar.
 - [ ] `make setup && make test` green. Hooks installed (`make guard` works).
-- [ ] Post `docs/DISCORD_QUESTIONS.md` questions on the Cloud9 Discord.
+- [x] Post `docs/DISCORD_QUESTIONS.md` questions on the Cloud9 Discord. *(Dec 31: Q1, Q3, Q4
+      already answered there; Q2 posted, waiting for a reply)*
 - [ ] Start the screenshot folder for `AI_SHOWCASE.md` (outside the repo until curated).
 
 ## Phase S — Security hardening (done Dec 6, see SECURITY.md)

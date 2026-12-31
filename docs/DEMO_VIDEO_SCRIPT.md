@@ -69,4 +69,4 @@ about angles. Never cut "What changed" or the JetBrains montage.
 - [ ] Every number spoken matches the number on screen
 - [ ] No music you don't own, no Riot art, no game footage, no team logos
 - [ ] No `.env`, terminal paths, email or personal tabs visible
-- [ ] Discord Q4 (showing GRID-derived visuals in the video) answered
+- [x] Discord Q4 (showing GRID-derived visuals in the video) answered: yes
