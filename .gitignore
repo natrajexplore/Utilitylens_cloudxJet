@@ -27,6 +27,7 @@ __pycache__/
 # --- Node / web ---
 web/node_modules/
 web/dist/
+web/dist-demo/
 
 # --- secrets ---
 .env

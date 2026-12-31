@@ -125,6 +125,12 @@ table.mix th, table.mix td { text-align: left; padding: 3px 10px 3px 0; font-var
 .plan-card h3 { text-transform: none; letter-spacing: 0; color: var(--text); font-size: 14px; margin: 4px 0; }
 .plan-card p { margin: 4px 0; }
 
+/* Hosted demo only */
+.demo-banner { background: var(--panel); border-bottom: 1px solid var(--accent); padding: 8px 18px; font-size: 13px; }
+.demo-start { max-width: 1100px; padding-bottom: 18px; }
+.demo-banner a { color: var(--accent); }
+.demo-start .plan-card { margin-bottom: 10px; }
+
 /* Dossier: screen preview + print */
 .dossier { display: flex; flex-direction: column; gap: 24px; }
 .dossier-page { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; max-width: 900px; }

@@ -21,8 +21,10 @@ tendencies and a printable opponent dossier. Full spec: `docs/PRODUCT_SPEC.md`.
 - Never `git add -A` / `git add .`. Add paths explicitly. Run
   `git diff --cached --name-only` before every commit. The guard hooks
   (`scripts/guard_no_data.py`) must stay enabled.
-- Never upload data or derived datasets anywhere (no hosted DB, no public demo
-  backed by the data, no model training that outlives the hackathon).
+- Never upload data or derived datasets anywhere (no hosted DB or API, no model training
+  that outlives the hackathon). One exception, allowed by the organisers
+  (`docs/DISCORD_QUESTIONS.md` Q1): the static demo written by `make demo-export`. Only
+  the human uploads it, after reviewing it. It never enters git, not even a results branch.
 - Stream files line by line (`utilitylens.gridio.read_jsonl_zst`). Never decompress the
   corpus to disk. Ask the human before decompressing more than one file.
 - Inspect schema cheaply: first few envelopes + last envelope; never print a full

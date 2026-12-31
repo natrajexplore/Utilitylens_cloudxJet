@@ -87,6 +87,8 @@ Full threat model, with each control mapped to its test: [`SECURITY.md`](../SECU
   Both fail closed.
 - `.gitignore` carries the starter repo's recommended lines plus `.cache/`, `.env`.
 - The API refuses non-loopback binds and checks the Host header (DNS rebinding).
+- Hosted demo: `make demo-export` runs the same `Scout` functions for a few teams and writes
+  static JSON and map images to `.cache/demo/`. No server or cache goes online.
 
 ## If data gets committed
 Stop. Don't push. If not pushed: `git reset HEAD~1` and remove the file. If pushed:

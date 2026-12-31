@@ -62,6 +62,11 @@ export interface DossierPage {
 }
 export interface Dossier { team: string; team_name: string; series: SeriesInfo[]; pages: DossierPage[]; note: string }
 export type Zones = Record<string, [number, number][]>;
+/** Start page of the hosted demo: one counter card per team. */
+export interface DemoStart {
+  team: string; name: string; map: string; side: Side; card: Card | null;
+  met: { team: string; date: string } | null;
+}
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
@@ -90,7 +95,7 @@ async function get<T>(path: string): Promise<T> {
 
 const enc = encodeURIComponent;
 
-export const api = {
+const localApi = {
   teams: () => get<Team[]>("/api/teams"),
   maps: (team: string) => get<MapInfo[]>(`/api/teams/${enc(team)}/maps`),
   series: (team: string) => get<SeriesInfo[]>(`/api/teams/${enc(team)}/series`),
@@ -116,3 +121,27 @@ export const api = {
     return (await r.json()) as { map: string; zones: number };
   },
 };
+
+/** Hosted demo (`npm run build:demo`): the same screens on files written by
+ *  `python -m utilitylens.demo`. Paths here must match that exporter. */
+export const DEMO = import.meta.env.MODE === "demo";
+
+const file = (team: string, map: string, name: string) => `data/${enc(team)}/${enc(map)}/${name}.json`;
+const demoApi: typeof localApi = {
+  teams: () => get("data/teams.json"),
+  maps: (team) => get(`data/${enc(team)}/maps.json`),
+  series: () => Promise.reject(new ApiError("not part of the demo", 404)),
+  atlas: (team, map, side, rounds, result) => get(file(team, map, `atlas-${side ?? "all"}-${rounds}-${result}`)),
+  setups: (team, map, side) => get(file(team, map, `setups-${side}`)),
+  operator: (team, map) => get(file(team, map, "operator")),
+  drift: (team, map, side, lastN, byPatch) => get(file(team, map, `drift-${side}-${byPatch ? "patch" : lastN}`)),
+  counters: (team, map, side) => get(file(team, map, `counters-${side}`)),
+  dossier: (team) => get(`data/${enc(team)}/dossier.json`),
+  silhouetteMeta: (map) => get(`data/maps/${enc(map)}.json`),
+  silhouetteUrl: (map) => `data/maps/${enc(map)}.png`,
+  zones: (map) => get(`data/maps/${enc(map)}-zones.json`),
+  saveZones: () => Promise.reject(new ApiError("the demo is read-only", 405)),
+};
+
+export const api: typeof localApi = DEMO ? demoApi : localApi;
+export const demoStart = () => get<DemoStart[]>("data/start.json");

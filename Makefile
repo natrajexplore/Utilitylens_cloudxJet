@@ -7,7 +7,7 @@ else
 endif
 SERIES ?=
 
-.PHONY: setup test probe ingest api web web-build app guard guard-all lint check
+.PHONY: setup test probe ingest api web web-build app demo-export demo-view guard guard-all lint check
 
 setup:
 	$(BOOTSTRAP_PY) -m venv .venv
@@ -44,6 +44,15 @@ web-build:
 # One command for judges: build the UI and start the API that serves it (loopback only).
 app: web-build
 	$(PY) -m utilitylens.api
+
+# Hosted demo: finished results for a few teams as static files in .cache/demo. Uploads nothing.
+DEMO_TEAMS ?= --team "SEN Otters" --team "FlyQuest Red" --team "Sentinels"
+demo-export:
+	cd web && npm ci && npm run build:demo
+	$(PY) -m utilitylens.demo $(DEMO_TEAMS) --web web/dist-demo
+
+demo-view:
+	$(PY) -m http.server 8080 --bind 127.0.0.1 --directory .cache/demo
 
 # Staged files (paths + content). Runs automatically as the pre-commit hook.
 guard:

@@ -19,7 +19,7 @@ How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
 > **Status: feature-complete, hardening.** The full coach workflow runs locally on real
 > data: ingest → DuckDB cache → analytics → API → web app → printable dossier
-> (384 tests, all synthetic). Demo video and submission come next. See
+> (396 tests, all synthetic). Demo video and submission come next. See
 > [What works today](#what-works-today) and the [roadmap](#roadmap).
 
 **Contents:**
@@ -200,7 +200,7 @@ supplement fields the landing model uses. One limit worth knowing for the demo: 
 | Junie tasks: feed tests (1.3), data-safety review (2.6), property tests (3.6) | ✅ done |
 | DataGrip sanity check of the cache | 🚧 in progress |
 
-**384 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
+**396 tests, all on synthetic fixtures.** No real data appears anywhere in this repo.
 On real feeds the parser takes about 1–5 s per series. Smoke-test checks (counts only):
 every round has a winner and both sides, 100% of kills have positions, and 94–98% have
 a weapon (the rest are ability kills).
@@ -238,7 +238,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -e ".[dev]"
 cp .env.example .env                         # edit STL_DATA_DIR if the data is elsewhere
 sh scripts/install_git_hooks.sh              # optional for judges: data-leak guard hooks
-.venv/Scripts/python -m pytest -q            # 384 synthetic tests
+.venv/Scripts/python -m pytest -q            # 396 synthetic tests
 .venv/Scripts/python -m utilitylens.ingest --team "<team name or id>" --since 2025-06-01
 cd web && npm ci && npm run build && cd ..
 .venv/Scripts/python -m utilitylens.api      # http://127.0.0.1:8000
@@ -248,7 +248,7 @@ cd web && npm ci && npm run build && cd ..
 | Step | Time |
 |---|---|
 | venv + `pip install -e ".[dev]"` | 2 min 40 s |
-| Tests (382 on Dec 25; now 384) | 30 s |
+| Tests (382 at the time; now 396) | 30 s |
 | Ingest, 7 series (364 rounds) | 42 s (5.8 s per series); a full season of 19 series: 90 s |
 | Web build (`npm ci` + build) | 15 s |
 | First screen (Utility Atlas) | 1.4 s; other screens < 0.1 s; 4-map dossier 1.0 s |
@@ -276,6 +276,7 @@ hackathon/
 | `make ingest ARGS=...` | Build `.cache/utilitylens.duckdb` for a team (`--team`, `--since`, `--event`, `--series`, `--force`, `--cached`); incremental, re-runs skip cached series, older-schema series are rebuilt |
 | `make app` | Build the web UI and serve app + API at http://127.0.0.1:8000 |
 | `make api` / `make web` | Start the local API / Vite dev server (UI development) |
+| `make demo-export` / `make demo-view` | Write the static demo (3 teams, finished results only) to `.cache/demo/` / open it at http://127.0.0.1:8080. Uploads nothing |
 | `make guard` | Check staged files for data or secrets (also runs as pre-commit) |
 
 ## Security & data protection
@@ -334,8 +335,9 @@ Task-level detail: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
 ## FAQ
 
-**Why is there no hosted demo?** The GRID licence forbids hosting the data or anything
-derived from it. Everything runs on your machine, and setup takes about 10 minutes.
+**Is there a hosted demo?** Not live yet. It will be a small read-only site with finished
+results for three teams, which the organisers allow; no GRID files or database go online. The
+full app runs on your machine, and setup takes about 10 minutes.
 
 **Are the landing points real?** They are **estimates**. The data has cast position,
 aim and velocity, not where the utility lands. Every estimate shows its method and
@@ -357,7 +359,8 @@ a tendency. We'd rather show nothing than mislead a coach.
   hackathon under its licence. **No data is stored in this repository.** The app reads
   your local clone through `STL_DATA_DIR` and caches derived tables in `.cache/`
   (gitignored).
-- No hosted demo backed by the data (licence). Judges run it locally in ~10 minutes.
+- No hosted API or database. The planned hosted demo contains finished results only, for three
+  teams. The full app runs locally in ~10 minutes.
 - No Riot art: no agent portraits, ability icons, minimaps, logos or audio. Names
   appear as plain text only.
 - No player ratings, rankings, betting or monetisation.

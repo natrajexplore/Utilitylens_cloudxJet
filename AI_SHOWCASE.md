@@ -246,3 +246,14 @@ Screenshot: Junie's data-safety review in PyCharm → `docs/showcase/junie-2.6.p
 - **Human correction:** (fill in)
 - **Time saved (estimate):** (fill in)
 - **Screenshot:** —
+
+### 2026-12-31 · Phase 5b (hosted demo) · agent: Claude Code (Opus 5.6) · IDE: terminal
+- **Goal:** give judges a link that opens without a setup, and keep the data licence.
+- **What the agent did:**
+  - Wrote `demo.py`: static results for up to 3 teams, a reviewed field list that stops on anything new, no GRID ids, positions rounded to 0.5 m.
+  - Added a demo mode to the web app; the normal build contains none of it.
+  - Clicked through every screen and filter on an invented cache. Tests 384 → 396.
+- **IDE features that helped:** —
+- **Human correction:** (fill in)
+- **Time saved (estimate):** (fill in)
+- **Screenshot:** —

@@ -3,7 +3,7 @@
 // pistol/gun rounds and round result. Halo size = uncertainty. Map-targeted abilities
 // show a dashed ring at the caster: their landing is unknown and never faked.
 
-import { api, type Atlas, type Zones } from "../api";
+import { api, DEMO, type Atlas, type Zones } from "../api";
 import { haloAlphaFor, MapView } from "../mapview";
 import { clear, clock, h, KINDS, loading, nBadge, swatch } from "../util";
 import type { ViewCtx } from "./types";
@@ -83,7 +83,7 @@ export async function renderAtlas(root: HTMLElement, ctx: ViewCtx): Promise<void
   function fillZones(): void {
     clear(zoneList);
     for (const name of Object.keys(zones)) {
-      zoneList.append(h("li", {}, name, h("button", {
+      zoneList.append(h("li", {}, name, DEMO ? null : h("button", {
         class: "link", "aria-label": `Delete zone ${name}`,
         onclick: () => { delete zones[name]; fillZones(); draw(); },
       }, "delete")));
@@ -169,8 +169,10 @@ export async function renderAtlas(root: HTMLElement, ctx: ViewCtx): Promise<void
     h("div", { class: "canvas-wrap" }, view.canvas, stats),
     h("aside", { class: "panel" },
       h("h3", {}, "Zones"),
-      h("p", { class: "muted small" }, "Name the areas you talk about (B Main, Mid Window). Setups and tells then use your names."),
-      zoneList, editBtn, zoneName, closeBtn, saveBtn, zoneMsg)));
+      DEMO ? null : h("p", { class: "muted small" }, "Name the areas you talk about (B Main, Mid Window). Setups and tells then use your names."),
+      zoneList,
+      ...(DEMO ? [h("p", { class: "muted small" }, "In the local app, coaches draw and name zones (B Main, Mid Window), and setups then use those names. This demo is read-only.")]
+        : [editBtn, zoneName, closeBtn, saveBtn, zoneMsg]))));
   fillKinds();
   fillZones();
   draw();

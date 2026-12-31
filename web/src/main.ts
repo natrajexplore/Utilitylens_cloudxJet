@@ -2,20 +2,22 @@
 // Counter plan, Dossier). No framework; every number shown carries its n.
 
 import "./styles.css";
-import { api, type MapInfo, type Team } from "./api";
+import { api, DEMO, demoStart, type MapInfo, type Team } from "./api";
 import { readHash, VIEWS, writeHash, type State } from "./state";
 import { clear, errorBox, h, loading } from "./util";
 import { renderAtlas } from "./views/atlas";
 import { renderDossier } from "./views/dossier";
 import { renderDrift } from "./views/drift";
 import { renderOperator } from "./views/operator";
-import { renderPlan } from "./views/plan";
+import { cardEl, renderPlan } from "./views/plan";
 import { renderSetups } from "./views/setups";
 
 const DISCLAIMER =
   "UtilityLens isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot " +
   "Games or anyone officially involved in producing or managing Riot Games properties. Riot " +
   "Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.";
+
+const REPO_URL = "https://github.com/natrajexplore/Utilitylens_cloudxJet";
 
 let state: State = readHash();
 let teams: Team[] = [];
@@ -35,6 +37,11 @@ const tabs = h("nav", { class: "tabs", role: "tablist" });
 const main = h("main", { id: "view" });
 
 function shell(): void {
+  if (DEMO) {
+    root.append(h("div", { class: "demo-banner no-print" },
+      h("strong", {}, "Hackathon demo. "), "Past matches, selected teams, computed results only. The full app runs on your own machine: ",
+      h("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer" }, "code and setup"), "."));
+  }
   root.append(
     h("header", { class: "top" },
       h("div", { class: "brand" },
@@ -49,6 +56,7 @@ function shell(): void {
     main,
     h("footer", {},
       h("p", {}, "Landing points are estimates from an ability-aware model. Maps are drawn from player-position data; no Riot art is used."),
+      DEMO ? h("p", {}, "Results are computed from official GRID esports data under the hackathon's data licence. Source data: GRID eSports GmbH, Riot Games, Inc. and Cloud9 Esports, Inc.") : null,
       h("p", { class: "disclaimer" }, DISCLAIMER)),
   );
   for (const v of VIEWS) {
@@ -112,6 +120,7 @@ function render(): void {
   }
   clear(main);
   if (!state.team) {
+    if (DEMO) void renderStart(token);
     main.append(h("section", { class: "empty" },
       h("h2", {}, "Pick an opponent"),
       h("p", {}, "Choose a team and a map. UtilityLens shows where their utility lands, the setups it adds up to, the early tells that go with them, their Operator habits and what changed recently.")));
@@ -127,14 +136,34 @@ function render(): void {
   views[state.view](main, ctx).catch((err) => { if (isCurrent()) { clear(main); main.append(errorBox(err)); } });
 }
 
+/** Demo start page: one evidence-backed card per team, so a judge sees a result at once. */
+async function renderStart(token: number): Promise<void> {
+  const entries = (await demoStart()).filter((e) => e.card);
+  if (token !== renderToken || !entries.length) return;
+  main.append(h("section", { class: "demo-start" }, h("h2", {}, "Or start with a finding"),
+    h("div", { class: "setup-cols" }, ...entries.map((e) => h("div", { class: "col" },
+      h("h3", {}, `${e.name} · ${e.map}, attack`),
+      e.met ? h("p", { class: "muted small" }, `Last met ${e.met.team} on ${e.met.date}`) : null,
+      cardEl(e.card!),
+      h("button", { class: "primary", onclick: () => void openFinding(e.team, e.map) }, "See the evidence"))))));
+}
+
+async function openFinding(team: string, map: string): Promise<void> {
+  state = { view: "plan", team, map, side: "attacker" };
+  fillTeams();
+  await loadMaps();
+  update();
+}
+
 async function boot(): Promise<void> {
   shell();
-  main.append(loading("Loading teams from the local cache…"));
+  main.append(loading(DEMO ? "Loading teams…" : "Loading teams from the local cache…"));
   try {
     teams = await api.teams();
   } catch (err) {
     clear(main);
-    main.append(errorBox(err), h("p", { class: "muted pad" }, "Is the API running (make api) and the cache built (make ingest)?"));
+    main.append(errorBox(err));
+    if (!DEMO) main.append(h("p", { class: "muted pad" }, "Is the API running (make api) and the cache built (make ingest)?"));
     return;
   }
   fillTeams();

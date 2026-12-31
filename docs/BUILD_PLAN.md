@@ -114,6 +114,12 @@ given to Junie so the AI showcase shows both agents.
 - [x] Edge cases: team with GC-only data, low-rate series, invalid sessions, missing
       supplement.
 
+## Phase 5b — Hosted demo (Dec 31–Jan 4)
+- [x] Static exporter with safety checks, demo mode in the web app, tests. *(Dec 31)*
+- [ ] Human: ingest the three teams, run `make demo-export`, review it with `make demo-view`.
+- [ ] Human: create the hosting account and upload `.cache/demo/`; test the link in a private window.
+- [ ] Add the link to the README and Devpost draft.
+
 ## Phase 6 — Story (Jan 4–9)
 - [ ] Record video per `docs/DEMO_VIDEO_SCRIPT.md` (< 3:00), upload public to YouTube.
 - [ ] Finish `docs/METHODOLOGY.md`, `AI_SHOWCASE.md` (+ screenshots), README.

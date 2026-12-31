@@ -6,7 +6,7 @@
 **Bonus:** Best AI-Powered Workflow Story → `https://github.com/natrajexplore/Utilitylens_cloudxJet/blob/main/AI_SHOWCASE.md`
 **Repo:** `https://github.com/natrajexplore/Utilitylens_cloudxJet` (MIT)
 **Video:** `https://youtu.be/<id>`
-**Judge build:** repo README → "Run it locally" (data licence prevents a public hosted demo; see note)
+**Demo:** `https://<demo link>` (add once live) · **Full app:** repo README → "Run it locally"
 
 ## Inspiration
 Analysts lose hours to VOD review learning an opponent's utility habits. The new ability-
@@ -52,6 +52,7 @@ no setups at all. (Add your own lesson here.)
 Live mode during a series, team-shared zone libraries, and a mirror view of your own team.
 
 ## Note on the demo
-The GRID data licence forbids publishing the data or derived datasets, so there is no
-public hosted demo. Judges can run it locally in ~10 minutes (README), and the video
-shows the full flow. (Add the organisers' answer from Discord here.)
+The demo link opens the real screens for three teams on finished results, with nothing to
+install. It holds no GRID files and no database, and it is read-only. The full app, with any
+team and your own map zones, runs locally in ~10 minutes (README).
+(Remove the demo sentences if the link is not live at submission.)

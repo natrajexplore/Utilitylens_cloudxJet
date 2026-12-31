@@ -44,7 +44,9 @@ you submit. "Owner" is you unless noted.
 - [ ] Text description: features + functionality + how JetBrains tools were used
       (name them: PyCharm, WebStorm, DataGrip, Air, Junie). GRID data optional — we use it.
 - [ ] Judge-accessible build: repo + one-command run instructions (see `docs/DISCORD_QUESTIONS.md`
-      Q1 about a hosted demo — the data licence forbids publishing derived data).
+      Q1). Hosted demo: allowed and preferred by the organisers; `make demo-export`.
+- [ ] Hosted demo: exported, reviewed locally, uploaded, link tested in a private window;
+      take it down when winners are announced, or sooner if Cloud9 or GRID asks in writing.
 - [ ] Demo video: **under 3:00**, public on YouTube, shows the app running on desktop,
       no copyrighted music, no third-party trademarks/art beyond plain-text names.
 - [ ] Methodology write-up (`docs/METHODOLOGY.md`, also pasted into the form).
@@ -56,7 +58,7 @@ you submit. "Owner" is you unless noted.
 - [ ] No data files, decompressed copies, caches, DuckDB files or derived extracts in
       git history — ever. Run `make guard` before each push. If one slips in: stop,
       do not push, rewrite history (see `docs/ARCHITECTURE.md` → "If data gets committed").
-- [ ] No hosted backend serving the data or derived aggregates.
+- [ ] No hosted backend or database. Only the static demo's finished results are online.
 - [ ] No training of models that outlive the hackathon. No commercial or betting use.
 - [ ] Stop using the data after the hackathon ends.
 - [ ] Small excerpts only to demonstrate to judges (video/screenshots are fine).

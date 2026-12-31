@@ -63,7 +63,8 @@ minutes. Every number shows its sample size.
   break the data licence ("don't upload… derived datasets"). The insights are
   computed, not generated, which also makes them reproducible for judges.
 - No player ratings or rankings (Riot policy), no betting angles, no Riot art.
-- No hosted public demo backed by the data (licence). Judges run it locally.
+- No hosted API or database. Judges get a small static demo of finished results, or run the
+  full app locally.
 
 ## 4. Core user journey (this is also the video)
 1. Coach opens UtilityLens → picks opponent "Team X", map "Y", attack side.
