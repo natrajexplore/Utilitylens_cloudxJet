@@ -257,3 +257,14 @@ Screenshot: Junie's data-safety review in PyCharm → `docs/showcase/junie-2.6.p
 - **Human correction:** (fill in)
 - **Time saved (estimate):** (fill in)
 - **Screenshot:** —
+
+### 2027-01-01 · Phase 6 (demo video) · agent: Claude Code (Opus 5.6) · IDE: terminal
+- **Goal:** record the demo video from `docs/DEMO_VIDEO_SCRIPT.md`.
+- **What the agent did:**
+  - Loaded the script's team into a temporary cache outside the repo (with permission), recorded the real app by scripted clicks in headless Chrome, and deleted the cache afterwards.
+  - Read every spoken number off the app first. Narration is the offline Windows voice; the mouse pointer is drawn in.
+  - Used only the two existing JetBrains screenshots; cropped the Junie one to leave out a local path and names.
+- **IDE features that helped:** —
+- **Human correction:** (fill in)
+- **Time saved (estimate):** (fill in)
+- **Screenshot:** —
