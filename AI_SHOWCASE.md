@@ -264,6 +264,7 @@ Screenshot: Junie's data-safety review in PyCharm → `docs/showcase/junie-2.6.p
   - Loaded the script's team into a temporary cache outside the repo (with permission), recorded the real app by scripted clicks in headless Chrome, and deleted the cache afterwards.
   - Read every spoken number off the app first. Narration is the offline Windows voice; the mouse pointer is drawn in.
   - Used only the two existing JetBrains screenshots; cropped the Junie one to leave out a local path and names.
+  - Filled in the Devpost draft in the browser, with every claim checked against the repo. The eligibility declarations, the terms and the final submit stay with the human.
 - **IDE features that helped:** —
 - **Human correction:** (fill in)
 - **Time saved (estimate):** (fill in)

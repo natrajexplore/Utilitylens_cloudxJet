@@ -121,7 +121,8 @@ given to Junie so the AI showcase shows both agents.
 - [ ] Add the link to the README and Devpost draft.
 
 ## Phase 6 — Story (Jan 4–9)
-- [ ] Record video per `docs/DEMO_VIDEO_SCRIPT.md` (< 3:00), upload public to YouTube.
+- [x] Record video per `docs/DEMO_VIDEO_SCRIPT.md` (< 3:00), upload public to YouTube.
+      *(Jan 1: https://youtu.be/20tBG9YYzhk, 2:10)*
 - [ ] Finish `docs/METHODOLOGY.md`, `AI_SHOWCASE.md` (+ screenshots), README.
 - [ ] Optional: LinkedIn post linking AI_SHOWCASE (extra visibility for the bonus prize).
 

@@ -19,7 +19,7 @@ How the AI workflow was used: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
 > **Status: feature-complete, hardening.** The full coach workflow runs locally on real
 > data: ingest → DuckDB cache → analytics → API → web app → printable dossier
-> (396 tests, all synthetic). Demo video and submission come next. See
+> (396 tests, all synthetic). [Watch the 2-minute demo video](https://youtu.be/20tBG9YYzhk). See
 > [What works today](#what-works-today) and the [roadmap](#roadmap).
 
 **Contents:**
@@ -329,7 +329,7 @@ licence is in [AI_SHOWCASE.md](AI_SHOWCASE.md).
 | 3 · Analytics | Dec 15–21 | Silhouette ✅ · setups + tells tuned ✅ · Operator ✅ · drift ✅ · counters ✅ | ✅ |
 | 4 · API + UI | Dec 21–29 | FastAPI endpoints ✅ · Canvas atlas ✅ · zone editor ✅ · dossier ✅ | ✅ |
 | 5 · Hardening | Dec 29–Jan 4 | Fresh-folder test ✅ · timings ✅ · compliance audit ✅ · edge cases ✅ | ✅ (IDE evidence + screenshots: human) |
-| 6–7 · Story + submit | Jan 4–11 | Demo video, methodology, Devpost | ⏳ |
+| 6–7 · Story + submit | Jan 4–11 | Demo video ✅ · methodology · Devpost | ⏳ |
 
 Task-level detail: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
